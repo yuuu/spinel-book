@@ -52,7 +52,7 @@
 <p><code>types.rb</code>（クラス1つ、メソッド3つ）の<code>--timing</code>から、大きいものを抜き出しました。</p>
 <div class="tbl"><table><thead><tr><th>フェーズ</th><th>時間</th></tr></thead><tbody><tr><td><code>desugar_register</code></td><td>6.0ms</td></tr><tr><td>不動点</td><td>5.3ms（5周）</td></tr><tr><td><code>cls_facts</code></td><td>3.5ms</td></tr><tr><td><code>pre_fixpoint</code></td><td>1.1ms</td></tr><tr><td>解析の合計</td><td>20.4ms</td></tr></tbody></table></div>
 <p>小さなプログラムの割に準備が重いのは、<code>builtins/</code>のRubyコードも一緒に扱うためだと考えられます。</p>
-<aside class="note"><strong>補足</strong><p><code>block_inline</code>などの細かな役割は、フェーズの名前とコメントから要約したものです。触るときは、必ずその関数を読んでください。</p></aside>
+<aside class="note"><strong>補足</strong><p><code>block_inline</code>などの細かな役割は、フェーズの名前とコメントから要約したものです。変更するときは、必ずその関数を読んでください。</p></aside>
 <h2 id="s7">手を動かす</h2>
 <ol><li>自分のプログラムを<code>--timing</code>でコンパイルし、最も長いフェーズを探す。</li><li><code>analyze.c</code>の<code>AN_PHASE</code>を検索し、気になるフェーズの関数へ飛ぶ。</li></ol>
 <p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
