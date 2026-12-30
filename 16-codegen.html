@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cを生成する | Spinelのしくみ</title>
 <meta name="description" content="決まった型と表現をもとに、Cの文字列を組み立てます。Rubyの各要素がどんなCになるか、対応を見ていきます。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -83,6 +86,7 @@ _ensure2: { <span class="com">/* ensure */</span> }</code></pre></figure>
 <p>そこで<code>src/codegen_view.c</code>の<strong>ビュー</strong>を使います。<code>view_push</code>で一時的な前提を積み、書き終えたら<code>view_pop</code>で戻します。順序を間違えると、黙って誤ったCを出す代わりに、内部エラーで止まります。</p>
 <h2 id="s9">手を動かす</h2>
 <ol><li><a href="02-first-program.html">第2章</a>の宿題、<code>puts 1 + 2</code>のCを読む。</li><li><code>twice</code>に<code>&amp;blk</code>を付け、<code>blk</code>を配列にしまうとどう変わるか調べる。</li><li><code>while</code>と<code>until</code>のCを比べる。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="15-calls.html"><small>前の章</small>呼び出しを解決する</a><a rel="next" href="17-optimization.html"><small>次の章</small>最適化</a></nav>
 </main>
 </div>

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>型と表現 | Spinelのしくみ</title>
 <meta name="description" content="推論で使う「型」と、Cで使う「表現」は別のものです。この区別が分かると、生成されたCが読めるようになります。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -76,6 +79,7 @@ puts((((lv_v).nil)) ? <span class="str">&quot;true&quot;</span> : <span class="s
 <ul><li>インスタンス変数が1〜8個で、すべて整数、小数、真偽値、文字列。</li><li>書き込みメソッドがない。</li><li>親クラスも子クラスもない。</li><li><code>nil</code>と混ざらず、箱にも入らない。</li></ul>
 <h2 id="s7">手を動かす</h2>
 <ol><li><code>Point</code>に<code>def move!; @x += 1; end</code>を足し、値のままかどうかをCで確かめる。</li><li><code>Point</code>を配列に入れるとどうなるか調べる。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="11-frontend.html"><small>前の章</small>フロントエンド</a><a rel="next" href="13-analyze.html"><small>次の章</small>解析の流れ</a></nav>
 </main>
 </div>

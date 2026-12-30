@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>書けるRuby、書けないRuby | Spinelのしくみ</title>
 <meta name="description" content="Spinelが受け付けるRubyの範囲と、CRubyと結果が変わる箇所を押さえます。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -53,6 +56,7 @@ i = <span class="num">0</span>
 <ul><li>代入前のインスタンス変数を通した呼び出しは、CRubyなら<code>nil</code>への<code>NoMethodError</code>ですが、リリースビルドではクラッシュすることがあります。<code>--debug</code>で原因を探せます。</li><li>小さな不変オブジェクトは値として扱われ、同一性の意味が変わることがあります（<a href="12-types-and-repr.html">第12章</a>）。</li><li><code>WeakRef</code>は対象を生かし続けます。GCが弱参照を扱わないためです。</li></ul>
 <h2 id="s7">手を動かす</h2>
 <ol><li>手元の短いRubyスクリプトを3本選び、そのままコンパイルする。</li><li>拒否されたものは、<code>docs/limitations.md</code>でどの種類の制限かを調べる。</li><li><code>overflow.rb</code>を作り、3つのモードで動かす。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="03-spin.html"><small>前の章</small>spinでプロジェクトを作る</a><a rel="next" href="05-types-in-practice.html"><small>次の章</small>型を意識して書く</a></nav>
 </main>
 </div>

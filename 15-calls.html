@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>呼び出しを解決する | Spinelのしくみ</title>
 <meta name="description" content="Rubyのプログラムは、ほとんどがメソッド呼び出しです。`a.speak`が何を指すのか、コンパイラはどう決めるのでしょうか。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -51,6 +54,7 @@
 <p><code>5.send(:+, 3)</code>のようにリテラルの名前なら、普通の呼び出しと同じになります。<code>&quot;abc&quot;.send(name)</code>のように実行時の名前なら、プログラムに現れる名前を候補にした分岐を作ります。</p>
 <h2 id="s7">手を動かす</h2>
 <ol><li><code>Dog</code>と<code>Cat</code>に共通の親<code>Animal</code>を作り、Cがどう変わるか見る。</li><li><code>src/builtin_ops.c</code>で好きなメソッドを1つ探し、行を読み解く。</li><li><code>.each</code>を外し、<code>Dog.new.speak</code>だけにして<code>switch</code>が消えるのを確かめる。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="14-fixpoint.html"><small>前の章</small>型推論の不動点</a><a rel="next" href="16-codegen.html"><small>次の章</small>Cを生成する</a></nav>
 </main>
 </div>

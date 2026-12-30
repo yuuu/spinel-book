@@ -69,7 +69,8 @@ svg{display:block;max-width:100%;height:auto}
 .try select{font:16px/1.4 inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--gem);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
 .try output{display:block;font-size:20px;font-weight:700;color:var(--gem)}
 .try p{margin:4px 0 0;font-size:15px}
-.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:64px;border-top:2px solid var(--gem);padding-top:20px}
+.report{margin-top:64px;font-size:14px;color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;border-top:2px solid var(--gem);padding-top:20px}
 .pn a{font-weight:700;text-decoration:none;padding:8px 0}
 .pn a:last-child{text-align:right}
 .pn small{display:block;color:var(--mute);font-weight:400}
@@ -99,4 +100,4 @@ svg{display:block;max-width:100%;height:auto}
 .toc ul{columns:1}.bar span{display:none}
 .cover>div{grid-template-columns:minmax(0,1fr)}.cover svg{max-width:300px;margin:auto}
 h2{font-size:22px}th,td{padding:8px}}
-@media print{.bar,.side,.pn{display:none}.wrap{display:block}}
+@media print{.bar,.side,.pn,.report{display:none}.wrap{display:block}}

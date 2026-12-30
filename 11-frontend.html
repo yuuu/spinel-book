@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>フロントエンド | Spinelのしくみ</title>
 <meta name="description" content="Rubyのテキストが、コンパイラの扱うノードの表になるまでです。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -58,6 +61,7 @@ order 1: 0:0</code></pre></figure>
 <p>ノードを後から足すため、「番号が大きいほどソースの後ろ」とは限りません。順序を知りたいときは、番号ではなくロードの記録に聞く。これは内部を触るときの重要な約束です。</p>
 <h2 id="s6">手を動かす</h2>
 <ol><li><code>x = 1 if y</code>を<code>--dump-ast</code>で見る。<code>if</code>の後置はどんなノードになるか。</li><li><code>--dump-load-graph</code>を、<code>json</code>を使うプログラムにかける。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="10-architecture.html"><small>前の章</small>全体像とソースツリー</a><a rel="next" href="12-types-and-repr.html"><small>次の章</small>型と表現</a></nav>
 </main>
 </div>

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>最初のプログラム | Spinelのしくみ</title>
 <meta name="description" content="コンパイルし、実行し、生成されたCを眺めるところまでを一気に進めます。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -49,6 +52,7 @@ $ spinel -e &#x27;puts 42&#x27; -E
 <aside class="note"><strong>補足</strong><p><code>spinel run</code>と<code>spinel irb</code>はコンパイラではなくインタプリタ（fluxpinel）を使います。<code>make fluxpinel</code>で別にビルドしないと「cannot run …/bin/fluxpinel」で止まります。</p></aside>
 <h2 id="s6">手を動かす</h2>
 <ol><li><code>greet.rb</code>をコンパイルし、引数ありとなしで動かす。</li><li><code>-S --no-line-map</code>の結果から、<code>ARGV[0] || &quot;world&quot;</code>に当たる行を探す。</li><li><code>puts 1 + 2</code>のCを見る。足し算がどう書かれているか確かめる。答えは<a href="16-codegen.html">第16章</a>にあります。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="01-what-is-spinel.html"><small>前の章</small>Spinelとは何か</a><a rel="next" href="03-spin.html"><small>次の章</small>spinでプロジェクトを作る</a></nav>
 </main>
 </div>

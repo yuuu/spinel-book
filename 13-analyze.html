@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>解析の流れ | Spinelのしくみ</title>
 <meta name="description" content="解析は、決まった順に並んだ約30の段からなります。順番に意味があります。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -42,6 +45,7 @@
 <aside class="note"><strong>補足</strong><p><code>block_inline</code>などの細かな役割は、段の名前とコメントから要約したものです。触るときは、必ずその関数を読んでください。</p></aside>
 <h2 id="s7">手を動かす</h2>
 <ol><li>自分のプログラムを<code>--timing</code>でコンパイルし、最も長い段を探す。</li><li><code>analyze.c</code>の<code>AN_PHASE</code>を検索し、気になる段の関数へ飛ぶ。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="12-types-and-repr.html"><small>前の章</small>型と表現</a><a rel="next" href="14-fixpoint.html"><small>次の章</small>型推論の不動点</a></nav>
 </main>
 </div>

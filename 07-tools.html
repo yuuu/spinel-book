@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>調べる道具 | Spinelのしくみ</title>
 <meta name="description" content="CRubyと同じ結果か、どこが遅いか、どこでメモリを使うか。それぞれに専用の道具があります。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -51,6 +54,7 @@ spinel-timing: phase=cc_total ms=405.8</code></pre></figure>
 <div class="tbl"><table><thead><tr><th>知りたいこと</th><th>使うもの</th></tr></thead><tbody><tr><td>CRubyと同じ結果か</td><td><code>spinel diff</code></td></tr><tr><td>推論された型</td><td><code>--emit-rbs</code>、<code>--warn-widen</code></td></tr><tr><td>時間のかかる関数</td><td><code>--profile</code>と<code>perf</code></td></tr><tr><td>メモリの確保元</td><td><code>SPINEL_ALLOC_REPORT</code>、<code>SPINEL_ALLOC_SITES</code></td></tr><tr><td>Rubyの行を追って止めたい</td><td><code>--debug</code>と<code>gdb</code></td></tr><tr><td>コンパイルが遅い原因</td><td><code>--timing</code></td></tr><tr><td>最適化による不具合か</td><td><code>spinel bisect</code></td></tr></tbody></table></div>
 <h2 id="s8">手を動かす</h2>
 <ol><li><a href="04-subset.html">第4章</a>でコンパイルしたスクリプトに<code>spinel diff</code>をかける。</li><li><code>spinel-doctor</code>のadviceを1つ直し、<code>--profile</code>で効果を確かめる。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="06-ffi.html"><small>前の章</small>Cとつなぐ</a><a rel="next" href="08-building-spinel.html"><small>次の章</small>Spinelをビルドする</a></nav>
 </main>
 </div>

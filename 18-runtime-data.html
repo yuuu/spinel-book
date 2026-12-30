@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>文字列・配列・ハッシュ・正規表現 | Spinelのしくみ</title>
 <meta name="description" content="生成されたCが呼ぶ`lib/`の側を見ます。まずは、毎日使うデータ構造からです。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -59,6 +62,7 @@ sp_SymPolyHash_set(_t1, ((sp_sym)<span class="num">1</span>), sp_box_int(<span c
 <p>検索の前には、必ず含まれる文字列を<code>memchr</code>で探して、見込みのない位置を飛ばす処理も入っています。</p>
 <h2 id="s6">手を動かす</h2>
 <ol><li><code>{ &quot;a&quot; =&gt; 1 }</code>と<code>{ &quot;a&quot; =&gt; 1, &quot;b&quot; =&gt; &quot;x&quot; }</code>で、ハッシュの型がどう変わるか見る。</li><li><code>lib/sp_types.h</code>で<code>sp_IntArray</code>の定義を読む。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="17-optimization.html"><small>前の章</small>最適化</a><a rel="next" href="19-gc.html"><small>次の章</small>ガベージコレクタ</a></nav>
 </main>
 </div>

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>例外・Fiber・Thread | Spinelのしくみ</title>
 <meta name="description" content="普通のCの関数呼び出しだけでは書けない、制御の流れを扱います。例外、Fiber、Threadの順に見ます。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -65,6 +68,7 @@ ret                    # 相手が止まった場所へ戻る</code></pre></figu
 <p>Threadを使わないプログラムには、これらの仕組みが入りません。スケジューラを含む<code>libspinel_rt_mt.a</code>がリンクされるのは、使ったときだけです。</p>
 <h2 id="s6">手を動かす</h2>
 <ol><li><code>begin</code>を1,000万回通るループを、例外なしで書いて測る。</li><li>Fiberでフィボナッチ数を無限に生む。</li><li><code>work</code>を8本のThreadで動かし、<code>SPINEL_WORKERS</code>を変えて測る。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="19-gc.html"><small>前の章</small>ガベージコレクタ</a><a rel="next" href="21-contributing.html"><small>次の章</small>ソースを歩き、手を入れる</a></nav>
 </main>
 </div>

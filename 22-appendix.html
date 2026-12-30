@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>付録：用語・環境変数・早見表 | Spinelのしくみ</title>
 <meta name="description" content="読んでいる途中で引くための、用語、環境変数、名前の早見表です。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -29,6 +32,7 @@
 <h2 id="s7">見つけた食い違い</h2>
 <p>この本を書く途中で確かめた、文書と実装の違いです。</p>
 <div class="tbl"><table><thead><tr><th>文書</th><th>実際</th></tr></thead><tbody><tr><td>READMEの<code>build/spinel</code>、<code>sp_runtime.h</code></td><td><code>bin/spinel</code>、<code>lib/spinel_rt.h</code></td></tr><tr><td>README「実行時の<code>send</code>は非対応」</td><td>プログラムに現れる名前なら動く</td></tr><tr><td>READMEの<code>sp_str_concat4</code></td><td>手元の例では<code>sp_str_plus</code>の入れ子</td></tr><tr><td><code>docs/spin.md</code>の<code>spin new</code>の図</td><td><code>myapp.rb</code>と<code>test/</code>は作られない</td></tr><tr><td><code>gc.md</code>「世代別のマークは既定で無効」</td><td>既定で有効</td></tr><tr><td><code>gc.md</code>「ルートのあふれは黙って落ちる」</td><td>別の領域に伸ばす</td></tr></tbody></table></div>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="21-contributing.html"><small>前の章</small>ソースを歩き、手を入れる</a><a href="index.html"><small>おわり</small>目次へ戻る</a></nav>
 </main>
 </div>

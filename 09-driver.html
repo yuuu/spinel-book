@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rubyがバイナリになるまで | Spinelのしくみ</title>
 <meta name="description" content="`spinel app.rb`と打ってからバイナリができるまで、コマンドの内側で起きていることを追います。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -44,6 +47,7 @@ spinel: cache: units=4 hit=3 miss=1 rt=2/2 program=1/1 tagged=0/1</code></pre></
 <aside class="note"><strong>補足</strong><p>この章のクロスコンパイルは、文書とヘルプに基づく説明です。手元では試していません。</p></aside>
 <h2 id="s5">手を動かす</h2>
 <ol><li><code>spinel app.rb -c</code>でCを作り、<code>--print-build</code>を見ながら自分で<code>cc</code>を実行する。</li><li><code>--incremental --cache-stats</code>で2回ビルドし、メソッドを1つ直して3回目を見る。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="08-building-spinel.html"><small>前の章</small>Spinelをビルドする</a><a rel="next" href="10-architecture.html"><small>次の章</small>全体像とソースツリー</a></nav>
 </main>
 </div>

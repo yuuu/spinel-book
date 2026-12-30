@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ガベージコレクタ | Spinelのしくみ</title>
 <meta name="description" content="SpinelのGCは、正確で、オブジェクトを動かさない、世代別のマーク・アンド・スイープです。順にほどいていきます。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -65,6 +68,7 @@ wk-&gt;rnext[<span class="num">0</span>][cls] = p + csize;</code></pre></figure>
 <p>また、<code>docs/thread.md</code>によると、Threadを使うビルドではマークを複数のワーカーで並列に行い、掃除もプログラムと並行して進めます。<code>SPINEL_GC_PAR_MARK=0</code>と<code>SPINEL_GC_CONC=0</code>で、それぞれ止められます。</p>
 <h2 id="s8">手を動かす</h2>
 <ol><li>自分のプログラムで<code>GC.stat</code>を最初と最後に表示する。</li><li><code>SPINEL_GC_MINOR</code>を0と1で切り替え、時間を比べる。</li><li>小さなプログラムを<code>SPINEL_GC_STRESS=2</code>で動かす。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="18-runtime-data.html"><small>前の章</small>文字列・配列・ハッシュ・正規表現</a><a rel="next" href="20-exceptions-concurrency.html"><small>次の章</small>例外・Fiber・Thread</a></nav>
 </main>
 </div>

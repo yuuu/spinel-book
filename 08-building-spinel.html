@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spinelをビルドする | Spinelのしくみ</title>
 <meta name="description" content="Spinel自身をソースからビルドします。手順は短いので、何が作られるかも合わせて見ておきます。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -38,6 +41,7 @@ sudo make install    <span class="com"># 任意。/usr/local に入れる</span>
 <aside class="warn"><strong>注意</strong><p><code>test/</code>には1万7千を超える<code>.rb</code>があります。<code>make test</code>や<code>make gate</code>は時間も負荷も大きいので、共有のマシンでは並列数を絞ります。<code>CONTRIBUTING.md</code>に<code>taskset</code>を使う例があります。</p></aside>
 <h2 id="s7">手を動かす</h2>
 <ol><li><code>make</code>し、<code>bin/spinel --version</code>を確かめる。</li><li><code>size bin/spinel lib/libspinel_rt.a</code>で、本体とランタイムの大きさを比べる。</li><li><code>config.mk</code>で<code>-O0</code>にして、<code>src/</code>のファイルを1つ触り、作り直しの時間を測る。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="07-tools.html"><small>前の章</small>調べる道具</a><a rel="next" href="09-driver.html"><small>次の章</small>Rubyがバイナリになるまで</a></nav>
 </main>
 </div>

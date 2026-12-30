@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>spinでプロジェクトを作る | Spinelのしくみ</title>
 <meta name="description" content="ファイルが増えたら、プロジェクト管理ツールの`spin`に任せます。cargoやmixに近い道具です。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -59,6 +62,7 @@ cannot load such file -- missing_feature (LoadError)</code></pre></figure>
 <p>CRuby版と完全に同じではありません。たとえばERBのテンプレートに式を書く使い方は、実行時に<code>eval</code>が要るので使えません。</p>
 <h2 id="s6">手を動かす</h2>
 <ol><li><code>myapp</code>と<code>mylib</code>を作り、<code>mylib</code>のメソッドを呼ぶ。</li><li><code>mylib.rb</code>のメソッド名をわざと間違えて呼び、いつ、どんなエラーになるか見る。</li><li><code>spin flags</code>の出力を使って、<code>spin</code>を通さず<code>spinel</code>だけでビルドする。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="02-first-program.html"><small>前の章</small>最初のプログラム</a><a rel="next" href="04-subset.html"><small>次の章</small>書けるRuby、書けないRuby</a></nav>
 </main>
 </div>

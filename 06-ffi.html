@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cとつなぐ | Spinelのしくみ</title>
 <meta name="description" content="SpinelはCを吐くので、Cのライブラリとは自然につながります。あわせて、並列に動くThreadの使い方も見ます。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="">
@@ -58,6 +61,7 @@ ths.each(&amp;:join)
 <p><code>Mutex</code>なしの<code>total += 1</code>はデータ競合です。CRubyで偶然動いていたコードが壊れることがあります。</p>
 <h2 id="s5">手を動かす</h2>
 <ol><li><code>ffi_func</code>で<code>libm</code>の<code>cbrt</code>を呼ぶ。</li><li>上の例から<code>Mutex</code>を外し、10回動かして結果のばらつきを見る。</li></ol>
+<p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="05-types-in-practice.html"><small>前の章</small>型を意識して書く</a><a rel="next" href="07-tools.html"><small>次の章</small>調べる道具</a></nav>
 </main>
 </div>
