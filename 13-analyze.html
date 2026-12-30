@@ -47,7 +47,7 @@
 <p>ここまで来ると型はもう変わりません。だから「インスタンス変数がすべて整数か」のような、最終的な型が必要な判断ができます。</p>
 <h2 id="s5">記録のフェーズ</h2>
 <div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>builtin_entries</code></td><td>組み込みメソッドの呼び出しに必要な情報を用意する</td></tr><tr><td><code>operand_order</code></td><td>引数を評価する順序を守るべき箇所を記録する</td></tr><tr><td><code>arm_facts</code></td><td>分岐して呼ぶときの、分岐先ごとの情報を残す</td></tr><tr><td><code>raise_facts</code></td><td>例外が起きえない範囲を求める</td></tr></tbody></table></div>
-<p><code>operand_order</code>が要るのは、Cでは関数の引数を評価する順序が決まっていないからです。Rubyは左から右と決まっているので、副作用がある引数は一時変数に出しておきます。</p>
+<p><code>operand_order</code>が要るのは、Cでは関数の引数を評価する順序が決まっていないからです。Rubyは左から右と決まっているので、副作用がある引数は先に評価して、一時変数に入れておきます。</p>
 <h2 id="s6">時間の内訳</h2>
 <p><code>types.rb</code>（クラス1つ、メソッド3つ）の<code>--timing</code>から、大きいものを抜き出しました。</p>
 <div class="tbl"><table><thead><tr><th>フェーズ</th><th>時間</th></tr></thead><tbody><tr><td><code>desugar_register</code></td><td>6.0ms</td></tr><tr><td>不動点</td><td>5.3ms（5周）</td></tr><tr><td><code>cls_facts</code></td><td>3.5ms</td></tr><tr><td><code>pre_fixpoint</code></td><td>1.1ms</td></tr><tr><td>解析の合計</td><td>20.4ms</td></tr></tbody></table></div>
