@@ -60,7 +60,7 @@
 <div class="tbl"><table><thead><tr><th>問い</th><th>答える層</th><th>章</th></tr></thead><tbody><tr><td>組み込みメソッドは何を返すか</td><td>組み込み表の行</td><td><a href="15-calls.html">第15章</a></td></tr><tr><td>どのメソッドが呼ばれるか</td><td>呼び出し計画（CallPlan）</td><td><a href="15-calls.html">第15章</a></td></tr><tr><td>Cではどんな形の値か</td><td><code>Repr</code></td><td><a href="12-types-and-repr.html">第12章</a></td></tr><tr><td>定義はいつ有効になるか</td><td>ロードの記録</td><td><a href="11-frontend.html">第11章</a></td></tr><tr><td>値がどのクラスになりうるか</td><td>クラスの事実</td><td><a href="15-calls.html">第15章</a></td></tr><tr><td>例外が起きうるか</td><td>raiseの事実</td><td><a href="17-optimization.html">第17章</a></td></tr></tbody></table></div>
 <h2 id="s5">入口は2つの関数</h2>
 <ul><li><code>analyze_program</code>（<code>src/analyze.c:60540</code>）: 解析の全フェーズを順に呼ぶ。</li><li><code>codegen_program</code>（<code>src/codegen.c:32969</code>）: 解析を呼び、Cを組み立てる。</li></ul>
-<p>この2つを開くと、残りの章の地図になります。</p>
+<p>この2つの関数を読んでおくと、残りの章で扱う処理の位置づけがつかめます。</p>
 <h2 id="s6">手を動かす</h2>
 <ol><li><code>codegen_program</code>を開き、関数呼び出しだけを拾って読む。</li><li><code>src/</code>から3つのファイルを選び、先頭のコメントを読む。</li></ol>
 <p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
