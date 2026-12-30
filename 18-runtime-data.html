@@ -28,7 +28,7 @@
 <header class="chap"><p>第18章</p><h1>文字列・配列・ハッシュ・正規表現</h1><p class="lead">生成されたCが呼ぶ<code>lib/</code>の側を見ます。まずは、毎日使うデータ構造からです。</p></header>
 <nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">文字列</a></li><li><a href="#s2">配列</a></li><li><a href="#s3">ハッシュ</a></li><li><a href="#s4">多倍長整数</a></li><li><a href="#s5">正規表現</a></li><li><a href="#s6">手を動かす</a></li></ul></nav>
 <h2 id="s1">文字列</h2>
-<p>RubyのStringは、<code>sp_String</code>という「取っ手」と、中身のバイト列に分かれています。</p>
+<p>RubyのStringは、<code>sp_String</code>という管理用の構造体と、それが指す中身のバイト列に分かれています。</p>
 <figure class="code c"><figcaption>lib/sp_types.h（主要な欄）</figcaption><pre tabindex="0"><code><span class="kw">struct</span> sp_String_s {
   <span class="kw">char</span> *data;
   int64_t len;
@@ -36,8 +36,8 @@
   <span class="kw">unsigned</span> binary;
   <span class="com">/* … */</span>
 };</code></pre></figure>
-<p>取っ手があるので、<code>&lt;&lt;</code>で中身を確保し直しても、同じStringを指す変数すべてに変更が見えます。Rubyの「同じオブジェクトを書き換える」という意味を保つためです。</p>
-<p>一方で、表示や比較のように読むだけなら、Cの<code>const char *</code>として借ります。生成されたCに<code>sp_strbuf_read(...)</code>が出てきたら、取っ手からバイト列を借りている場面です。</p>
+<p>変数が指すのはこの構造体なので、<code>&lt;&lt;</code>で中身を確保し直しても、構造体の中の<code>data</code>が付け替わるだけです。同じStringを指す変数すべてに変更が見えます。Rubyの「同じオブジェクトを書き換える」という意味を保つためです。</p>
+<p>一方で、表示や比較のように読むだけなら、Cの<code>const char *</code>として借ります。生成されたCに<code>sp_strbuf_read(...)</code>が出てきたら、構造体からバイト列を借りている場面です。</p>
 <p>バイト列の1つ手前には<strong>印のバイト</strong>があり、ヒープか、静的か、凍結済みかを表します。ポインタだけを渡されても、GCは<code>s[-1]</code>を見て扱いを決められます。文字列リテラルは静的な領域に置かれ、確保も解放もされません。</p>
 <h2 id="s2">配列</h2>
 <div class="tbl"><table><thead><tr><th>型</th><th>要素</th></tr></thead><tbody><tr><td><code>sp_IntArray</code></td><td>整数を隙間なく並べる</td></tr><tr><td><code>sp_FloatArray</code></td><td>小数を隙間なく並べる</td></tr><tr><td><code>sp_StrArray</code></td><td>文字列</td></tr><tr><td><code>sp_PolyArray</code></td><td><code>sp_RbVal</code>（1要素16バイト）</td></tr></tbody></table></div>
