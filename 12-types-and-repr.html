@@ -28,7 +28,7 @@
 <header class="chap"><p>第12章</p><h1>型と表現</h1><p class="lead">推論で使う「型」と、Cで使う「表現」は別のものです。この区別が分かると、生成されたCが読めるようになります。</p></header>
 <nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">TyKind：推論の型</a></li><li><a href="#s2">2つの型が出会ったら</a></li><li><a href="#s3">Repr：Cでの表現</a></li><li><a href="#s4">箱：sp_RbVal</a></li><li><a href="#s5">nilかもしれない整数</a></li><li><a href="#s6">値になるオブジェクト</a></li><li><a href="#s7">手を動かす</a></li></ul></nav>
 <h2 id="s1">TyKind：推論の型</h2>
-<p>型は<code>src/types.h:126</code>の<code>TyKind</code>という列挙で表されます。代表的なものを挙げます。</p>
+<p>型は<code>src/types.h:126</code>の<code>TyKind</code>という列挙型（<code>enum</code>）で表されます。代表的なものを挙げます。</p>
 <div class="tbl"><table><thead><tr><th>種類</th><th>例</th></tr></thead><tbody><tr><td>未決定</td><td><code>TY_UNKNOWN</code></td></tr><tr><td>単純な値</td><td><code>TY_INT</code>、<code>TY_FLOAT</code>、<code>TY_BOOL</code>、<code>TY_SYMBOL</code>、<code>TY_NIL</code></td></tr><tr><td>文字列、多倍長</td><td><code>TY_STRING</code>、<code>TY_BIGINT</code></td></tr><tr><td>型の揃った配列</td><td><code>TY_INT_ARRAY</code>、<code>TY_FLOAT_ARRAY</code>、<code>TY_STR_ARRAY</code></td></tr><tr><td>型の揃ったハッシュ</td><td><code>TY_STR_INT_HASH</code>、<code>TY_SYM_POLY_HASH</code>など</td></tr><tr><td>何でも入る</td><td><code>TY_POLY</code>、<code>TY_POLY_ARRAY</code>、<code>TY_POLY_POLY_HASH</code></td></tr><tr><td>ユーザーのクラス</td><td><code>TY_OBJECT_BASE</code>（1000）＋クラス番号</td></tr></tbody></table></div>
 <p>型を整数1つで表すので、ノードごとの型は単なる配列で持てます。</p>
 <h2 id="s2">2つの型が出会ったら</h2>
