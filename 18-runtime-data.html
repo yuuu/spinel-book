@@ -38,7 +38,7 @@
 };</code></pre></figure>
 <p>変数が指すのはこの構造体なので、<code>&lt;&lt;</code>で中身を確保し直しても、構造体の中の<code>data</code>が付け替わるだけです。同じStringを指す変数すべてに変更が見えます。Rubyの「同じオブジェクトを書き換える」という意味を保つためです。</p>
 <p>一方で、表示や比較のように読むだけなら、バイト列をコピーせずに<code>const char *</code>として直接参照します。生成されたCに<code>sp_strbuf_read(...)</code>が出てきたら、構造体の中のバイト列を直接参照している場面です。</p>
-<p>バイト列の1つ手前には<strong>印のバイト</strong>があり、ヒープか、静的か、凍結済みかを表します。ポインタだけを渡されても、GCは<code>s[-1]</code>を見て扱いを決められます。文字列リテラルは静的な領域に置かれ、確保も解放もされません。</p>
+<p>バイト列の1つ手前には<strong>種別を示すバイト</strong>があり、ヒープ上の文字列か、静的な文字列か、凍結済みかを表します。ポインタだけを渡されても、GCは<code>s[-1]</code>を見て扱いを決められます。文字列リテラルは静的な領域に置かれ、確保も解放もされません。</p>
 <h2 id="s2">配列</h2>
 <div class="tbl"><table><thead><tr><th>型</th><th>要素</th></tr></thead><tbody><tr><td><code>sp_IntArray</code></td><td>整数を隙間なく並べる</td></tr><tr><td><code>sp_FloatArray</code></td><td>浮動小数点数を隙間なく並べる</td></tr><tr><td><code>sp_StrArray</code></td><td>文字列</td></tr><tr><td><code>sp_PolyArray</code></td><td><code>sp_RbVal</code>（1要素16バイト）</td></tr></tbody></table></div>
 <figure class="code ruby"><pre tabindex="0"><code>a = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
