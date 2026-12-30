@@ -62,7 +62,7 @@ movq %rsp, (%rdi)      # 今のスタックポインタを保存
 movq (%rsi), %rsp      # 相手のスタックポインタに替える
 popq %r15 ; popq %r14 ; popq %r13 ; popq %r12 ; popq %rbx ; popq %rbp
 ret                    # 相手が止まった場所へ戻る</code></pre></figure>
-<p><code>ret</code>が鍵です。戻り先の番地もスタックに積まれているので、スタックを替えて<code>ret</code>すると、相手の続きに戻ります。システムコールは使いません。x86-64とaarch64以外では、OSの<code>ucontext</code>を使います。</p>
+<p>戻り先の番地もスタックに積まれているので、スタックを替えて<code>ret</code>すると、相手の続きに戻ります。システムコールは使いません。x86-64とaarch64以外では、OSの<code>ucontext</code>を使います。</p>
 <p>止まっているFiberのスタックにもポインタがあるので、GCへの登録はFiberごとに保存し、回収のときにたどります。</p>
 <h2 id="s3">Thread：多数を少数に載せる</h2>
 <p>RubyのThread 1つに、OSのスレッドを1つ割り当てるわけではありません。Threadは内部的にはFiberと同じ仕組みで、少数のOSスレッド（ワーカー）が分担して動かします。この形をM:Nと呼びます。実装は<code>lib/sp_sched.c</code>です。</p>
