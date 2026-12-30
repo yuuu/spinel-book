@@ -28,7 +28,7 @@
 <header class="chap"><p>第7章</p><h1>検証と計測のツール</h1><p class="lead">CRubyと同じ結果か、どこが遅いか、どこでメモリを使うか。それぞれに専用のツールがあります。</p></header>
 <nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">CRubyと比べる：spinel diff</a></li><li><a href="#s2">まとめて診断する：spinel-doctor</a></li><li><a href="#s3">どこが遅いか：--profile</a></li><li><a href="#s4">どこで確保しているか：割り当ての集計</a></li><li><a href="#s5">コンパイルのどこに時間がかかるか：--timing</a></li><li><a href="#s6">コンパイラの間違いを疑ったら：spinel bisect</a></li><li><a href="#s7">目的から選ぶ</a></li><li><a href="#s8">手を動かす</a></li></ul></nav>
 <h2 id="s1">CRubyと比べる：spinel diff</h2>
-<p>同じプログラムをCRubyとSpinelの両方で動かし、標準出力、捕まらなかった例外、終了コードを比べます。</p>
+<p>同じプログラムをCRubyとSpinelの両方で動かし、標準出力、捕捉されなかった例外、終了コードを比べます。</p>
 <figure class="code sh"><pre tabindex="0"><code>spinel diff fib.rb        <span class="com"># 一致すれば same</span>
 spinel diff overflow.rb   <span class="com"># exception-diff（整数あふれの扱いが違うため）</span></code></pre></figure>
 <div class="tbl"><table><thead><tr><th>終了コード</th><th>意味</th></tr></thead><tbody><tr><td>0</td><td>一致</td></tr><tr><td>1</td><td>差がある（出力、例外、タイムアウト、非決定的）</td></tr><tr><td>2</td><td>コンパイルかリンクの失敗</td></tr><tr><td>3</td><td>クラッシュ</td></tr><tr><td>4</td><td>ツール自身のエラー</td></tr></tbody></table></div>

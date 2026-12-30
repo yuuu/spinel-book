@@ -49,7 +49,7 @@
 <p><code>fib(34)</code>を計算して表示するだけのプログラムと、<code>Point</code>オブジェクトを100万回作るプログラムを、手元で3回ずつ測りました。</p>
 <div class="tbl"><table><thead><tr><th>プログラム</th><th>Spinel</th><th>Ruby 4.0.10</th><th>Ruby 4.0.10 + YJIT</th></tr></thead><tbody><tr><td><code>fib(34)</code></td><td>約4.2〜4.5ms</td><td>約445〜462ms</td><td>約93〜98ms</td></tr><tr><td><code>Point</code>を100万個</td><td>約5.6〜6.0ms</td><td>約146〜149ms</td><td>測定なし</td></tr></tbody></table></div>
 <aside class="meas"><strong>実測</strong><p>12コアのLinux機で、プロセスの起動を含む経過時間です。Spinelのコンパイル時間は含みません。</p></aside>
-<p>この倍率をそのまま自分のプログラムに当てはめないでください。READMEも、<code>fib</code>の倍率の一部はCコンパイラが純粋な呼び出しの木を畳んだ結果だと断っています。READMEが公表している全体像は、28本のベンチマークの幾何平均でYJITの約9.6倍（2026年12月2日、Ruby 4.0.9での測定）です。</p>
+<p>この倍率をそのまま自分のプログラムに当てはめないでください。READMEも、<code>fib</code>の倍率の一部はCコンパイラが副作用のない再帰呼び出しをまとめて計算した結果だと、注意書きしています。READMEが公表している全体像は、28本のベンチマークの幾何平均でYJITの約9.6倍（2026年12月2日、Ruby 4.0.9での測定）です。</p>
 <h2 id="s4">向いているもの、向かないもの</h2>
 <ul><li><strong>向いている</strong>: 計算が中心の処理、起動の速さが効くコマンドラインツール、Rubyを入れられない環境への配布。</li><li><strong>向かない</strong>: <code>eval</code>や実行時のクラス組み立てに頼るコード、メタプログラミングの多いgemをそのまま使うもの、書いてすぐ動かして試すREPL中心の作業。</li></ul>
 <p>Rubyの文法に見えるからといって、すべてのRubyプログラムが同じ結果になるわけではありません。<code>docs/limitations.md</code>も「コンパイルが通っても、CRubyと同じ動作だという証明にはならない」と明言しています。確かめるツールは<a href="07-tools.html">第7章</a>で扱います。</p>

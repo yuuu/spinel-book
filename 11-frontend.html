@@ -47,7 +47,7 @@ A 3 arguments 4
 N 4 StringNode
 S 4 content hi</code></pre></figure>
 <div class="tbl"><table><thead><tr><th>記号</th><th>意味</th></tr></thead><tbody><tr><td><code>N</code></td><td>ノードの番号と種類</td></tr><tr><td><code>S</code></td><td>文字列の属性</td></tr><tr><td><code>I</code></td><td>整数の属性（行、列など）</td></tr><tr><td><code>R</code></td><td>ほかのノードへの参照。<code>-1</code>は「なし」</td></tr><tr><td><code>A</code></td><td>ノードの並び</td></tr></tbody></table></div>
-<p>木がポインタではなく<strong>番号</strong>でつながっているのが要点です。「ノード4の型」「ノード2の呼び出し計画」のような情報を、番号を添字にした配列で横に持てます。</p>
+<p>木がポインタではなく<strong>番号</strong>でつながっているのが要点です。「ノード4の型」「ノード2の呼び出し計画」のような情報を、番号を添字にした別の配列として持てます。</p>
 <p>コードからは<code>nt_ref(nt, id, &quot;receiver&quot;)</code>や<code>nt_str(nt, id, &quot;name&quot;)</code>のように読みます。この形はソースのいたるところに出てきます。</p>
 <h2 id="s3">requireの解決</h2>
 <p><code>require</code>は実行時ではなく、パースの時点で解決されます。見つけたファイルの中身も同じ表に加わります。どう読み込まれたかは<code>--dump-load-graph</code>で見られます。</p>

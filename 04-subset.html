@@ -53,7 +53,7 @@ i = <span class="num">0</span>
   i += <span class="num">1</span>
 <span class="kw">end</span>
 <span class="kw">puts</span> q   <span class="com"># =&gt; 2503155504993241601315571986085849</span></code></pre></figure>
-<aside class="warn"><strong>注意</strong><p>静かに間違った値になるのは<code>wrap</code>だけです。既定の<code>raise</code>は例外で知らせてくれるので、迷ったら既定のままにします。</p></aside>
+<aside class="warn"><strong>注意</strong><p>警告なしに間違った値になるのは<code>wrap</code>だけです。既定の<code>raise</code>は例外で知らせてくれるので、迷ったら既定のままにします。</p></aside>
 <h2 id="s5">エラーはどこで出るか</h2>
 <p>存在しないメソッドの呼び出しは、CRubyと同じくその行を実行したときに<code>NoMethodError</code>になります。</p>
 <figure class="code ruby"><pre tabindex="0"><code><span class="kw">begin</span>
