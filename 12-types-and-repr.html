@@ -51,12 +51,12 @@ else if(x===9&&y===10){r='Animal';w='共通の親クラスになります。'}
 else if(y===7&&(x===1||x===3)){r=T[x]+'（nilを許す）';w='値の隣にnilの印を持ちます。'}
 else if(x===4&&y===7){r='String（nilを許す）';w='NULLポインタがnilを表します。'}
 else if(x===7&&y>=8){r=T[y]+'（nilを許す）';w='NULLポインタがnilを表します。'}
-else{r='poly（何でも入る箱）';w=(x===1&&y===3)?'整数と小数でも箱になります。ここが見落としやすい点です。':(y===7?'この型には、nilを表す空きがありません。':'共通の型がないので、箱になります。')}
+else{r='poly（何でも入る箱）';w=(x===1&&y===3)?'整数と浮動小数点数でも箱になります。ここが見落としやすい点です。':(y===7?'この型には、nilを表す空きがありません。':'共通の型がないので、箱になります。')}
 document.getElementById('tr').textContent='→ '+r;document.getElementById('tw').textContent=w}
 a.onchange=b.onchange=f;f()})();
 </script>
 <noscript><p>同じ型はそのまま、IntegerとBignumはBignum、nilとInteger・Float・String・オブジェクトは「nilを許す」その型、共通の親を持つクラスは親、それ以外はpolyになります。</p></noscript>
-<p>「整数と小数」が箱になるのは、変数に入れる場合の話です。<code>1 + 2.5</code>のような計算の結果は、別の規則（<code>ty_promote_numeric</code>）で小数になります。</p>
+<p>「整数と浮動小数点数」が箱になるのは、変数に入れる場合の話です。<code>1 + 2.5</code>のような計算の結果は、別の規則（<code>ty_promote_numeric</code>）で浮動小数点数になります。</p>
 <h2 id="s3">Repr：Cでの表現</h2>
 <p>型が決まっても、Cでの形は一通りではありません。それを答えるのが<code>Repr</code>（<code>src/repr.h</code>）です。</p>
 <div class="tbl"><table><thead><tr><th>種類</th><th>Cでの形</th><th>使う場面</th></tr></thead><tbody><tr><td><code>RK_SCALAR</code></td><td><code>sp_int</code>、<code>sp_float</code>など</td><td><code>nil</code>にならない数値や真偽値、シンボル</td></tr><tr><td><code>RK_OPT</code></td><td><code>sp_oint</code>、<code>sp_ofloat</code></td><td><code>nil</code>かもしれない数値</td></tr><tr><td><code>RK_STRUCT</code></td><td>構造体の値</td><td>RangeやTimeなど</td></tr><tr><td><code>RK_VOBJ</code></td><td>ユーザーの構造体の値</td><td>小さな不変オブジェクト</td></tr><tr><td><code>RK_PTR</code></td><td>ポインタ。<code>NULL</code>が<code>nil</code></td><td>文字列、配列、普通のオブジェクト</td></tr><tr><td><code>RK_BOXED</code></td><td><code>sp_RbVal</code></td><td>型が1つに決まらない値</td></tr></tbody></table></div>
@@ -86,7 +86,7 @@ puts((((lv_v).nil)) ? <span class="str">&quot;true&quot;</span> : <span class="s
 }</code></pre></figure>
 <p>書き込みの手段がなければ、コピーしても区別できません。そこで値として扱い、GCの対象から外します。100万個を作る例で、前者は約5.6〜6.0ms、後者は約9.5〜9.8msでした。</p>
 <p>主な条件は次のとおりです（<code>src/analyze.c:58563</code>から）。</p>
-<ul><li>インスタンス変数が1〜8個で、すべて整数、小数、真偽値、文字列。</li><li>書き込みメソッドがない。</li><li>親クラスも子クラスもない。</li><li><code>nil</code>と混ざらず、箱にも入らない。</li></ul>
+<ul><li>インスタンス変数が1〜8個で、すべて整数、浮動小数点数、真偽値、文字列。</li><li>書き込みメソッドがない。</li><li>親クラスも子クラスもない。</li><li><code>nil</code>と混ざらず、箱にも入らない。</li></ul>
 <h2 id="s7">手を動かす</h2>
 <ol><li><code>Point</code>に<code>def move!; @x += 1; end</code>を足し、値のままかどうかをCで確かめる。</li><li><code>Point</code>を配列に入れるとどうなるか調べる。</li></ol>
 <p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>

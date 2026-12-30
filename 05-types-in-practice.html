@@ -58,16 +58,16 @@ note: passed `&quot;a&quot;` is String, where the slot was Integer (two kinds me
 }</code></pre></figure>
 <p>後者の<code>sp_RbVal</code>は、タグ付きの16バイトの箱です。演算のたびにタグを見て分岐し、GCにも登録が要ります。</p>
 <h2 id="s3">遅くなる書き方、直し方</h2>
-<p>配列に整数と小数を混ぜたループを、2,000万回まわしました。</p>
+<p>配列に整数と浮動小数点数を混ぜたループを、2,000万回まわしました。</p>
 <figure class="code ruby"><figcaption>混ざった配列</figcaption><pre tabindex="0"><code>b = [<span class="num">1</span>, <span class="num">2.5</span>, <span class="num">3</span>]
 s = <span class="num">0</span>
 <span class="com"># while i &lt; 20_000_000; s += b[i % 3]; i += 1; end</span></code></pre></figure>
-<figure class="code ruby"><figcaption>小数に揃えた配列</figcaption><pre tabindex="0"><code>b = [<span class="num">1.0</span>, <span class="num">2.5</span>, <span class="num">3.0</span>]
+<figure class="code ruby"><figcaption>浮動小数点数に揃えた配列</figcaption><pre tabindex="0"><code>b = [<span class="num">1.0</span>, <span class="num">2.5</span>, <span class="num">3.0</span>]
 s = <span class="num">0.0</span></code></pre></figure>
-<div class="tbl"><table><thead><tr><th>書き方</th><th>経過時間</th></tr></thead><tbody><tr><td>整数と小数が混在</td><td>約110〜115ms</td></tr><tr><td>小数に統一</td><td>約15〜16ms</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>経過時間</th></tr></thead><tbody><tr><td>整数と浮動小数点数が混在</td><td>約110〜115ms</td></tr><tr><td>浮動小数点数に統一</td><td>約15〜16ms</td></tr></tbody></table></div>
 <aside class="meas"><strong>実測</strong><p>答えはどちらも<code>43333332.5</code>です。リテラルを揃えただけで約7倍の差が付きました。</p></aside>
 <p>覚えておきたい指針は次のとおりです。</p>
-<ul><li>1つの変数、1つの引数には、1種類の値だけを入れる。</li><li>数値の初期値は、最終的な型で書く。小数の合計なら<code>0</code>ではなく<code>0.0</code>。</li><li>いろいろな型を受けるメソッドは、型ごとに分ける。</li><li><code>nil</code>との併用は、多くの場合問題ない。<code>Integer</code>や<code>String</code>、オブジェクトは「<code>nil</code>かもしれない」まま型を保てる。</li></ul>
+<ul><li>1つの変数、1つの引数には、1種類の値だけを入れる。</li><li>数値の初期値は、最終的な型で書く。浮動小数点数の合計なら<code>0</code>ではなく<code>0.0</code>。</li><li>いろいろな型を受けるメソッドは、型ごとに分ける。</li><li><code>nil</code>との併用は、多くの場合問題ない。<code>Integer</code>や<code>String</code>、オブジェクトは「<code>nil</code>かもしれない」まま型を保てる。</li></ul>
 <p>最後の点を確かめます。次の<code>find</code>は、整数か<code>nil</code>を返します。</p>
 <figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> find(xs, n)
   xs.each { |x| <span class="kw">return</span> x <span class="kw">if</span> x &gt; n }
