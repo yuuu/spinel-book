@@ -28,7 +28,7 @@
 <header class="chap"><p>第3章</p><h1>spinでプロジェクトを作る</h1><p class="lead"><code>spin</code>は、ひな形の作成、依存パッケージの管理、ビルド、テストの実行をまとめて受け持つプロジェクト管理ツールです。RustのcargoやElixirのmixに相当します。</p></header>
 <nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">spinの役割</a></li><li><a href="#s2">アプリケーションを作る</a></li><li><a href="#s3">ライブラリを作って使う</a></li><li><a href="#s4">裏で何をしているか</a></li><li><a href="#s5">使える標準ライブラリ</a></li><li><a href="#s6">手を動かす</a></li></ul></nav>
 <h2 id="s1">spinの役割</h2>
-<p><code>spin</code>は、ひな形の作成、依存パッケージの解決、<code>spinel</code>の呼び出し、テストの実行をまとめて受け持ちます。<code>make</code>でコンパイラと一緒に<code>bin/spin</code>ができます。</p>
+<p><code>spin</code>は、内部で<code>spinel</code>を呼び出します。<code>make</code>でコンパイラと一緒に<code>bin/spin</code>ができます。</p>
 <h2 id="s2">アプリケーションを作る</h2>
 <figure class="code text"><pre tabindex="0"><code>$ spin new myapp
 $ cd myapp
