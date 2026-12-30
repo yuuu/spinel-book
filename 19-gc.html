@@ -74,7 +74,7 @@ wk-&gt;rnext[<span class="num">0</span>][cls] = p + csize;</code></pre></figure>
 <p><code>SPINEL_GC_STRESS=2</code>は、登録漏れを見つける強力な手段です。登録漏れがあっても普段は偶然動いてしまうので、わざと最悪の条件を作ります。</p>
 <h2 id="s7">文書と実装の食い違い</h2>
 <p><code>docs/internals/gc.md</code>は良い解説ですが、いくつか古い記述があります。確かめた範囲で挙げます。</p>
-<div class="tbl"><table><thead><tr><th>文書の記述</th><th>現在の実装</th></tr></thead><tbody><tr><td>世代別のマークは既定で無効</td><td>既定で有効（<code>lib/sp_gc.c</code>、<code>docs/thread.md</code>にも2026年9月12日から有効とある）</td></tr><tr><td>ルートが65,536を超えると黙って落ちる</td><td>あふれた分は別の領域に伸ばす（<code>lib/sp_gc.c:26</code>付近）</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>文書の記述</th><th>現在の実装</th></tr></thead><tbody><tr><td>世代別のマークは既定で無効</td><td>既定で有効（<code>lib/sp_gc.c</code>、<code>docs/thread.md</code>にも2026年9月12日から有効とある）</td></tr><tr><td>ルートが65,536を超えると、警告なしに登録から漏れる</td><td>あふれた分は別の領域に格納する（<code>lib/sp_gc.c:26</code>付近）</td></tr></tbody></table></div>
 <p>また、<code>docs/thread.md</code>によると、Threadを使うビルドではマークを複数のワーカーで並列に行い、掃除もプログラムと並行して進めます。<code>SPINEL_GC_PAR_MARK=0</code>と<code>SPINEL_GC_CONC=0</code>で、それぞれ止められます。</p>
 <h2 id="s8">手を動かす</h2>
 <ol><li>自分のプログラムで<code>GC.stat</code>を最初と最後に表示する。</li><li><code>SPINEL_GC_MINOR</code>を0と1で切り替え、時間を比べる。</li><li>小さなプログラムを<code>SPINEL_GC_STRESS=2</code>で動かす。</li></ol>
