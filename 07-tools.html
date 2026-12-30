@@ -35,7 +35,7 @@ spinel diff overflow.rb   <span class="com"># exception-diff（整数あふれ�
 <p>自分のプログラムを移すときは、まずこれを通すのが近道です。CIにも組み込めます。</p>
 <h2 id="s2">まとめて診断する：spinel-doctor</h2>
 <figure class="code sh"><pre tabindex="0"><code>spinel-doctor add_poly.rb</code></pre></figure>
-<p>ビルドの可否、未対応の機能、<code>nil</code>や<code>0</code>になってしまう呼び出し、型の拡大、箱に入った演算が重なる場所をまとめて報告します。手元の<code>add_poly.rb</code>では、inferenceが1件、adviceが4件でした。adviceはループの深さで順位を付けた<strong>静的な見積もり</strong>なので、直す前に実測で確かめます。</p>
+<p>ビルドの可否、未対応の機能、<code>nil</code>や<code>0</code>になってしまう呼び出し、型の拡大、箱に入った演算が重なる場所をまとめて報告します。手元の<code>add_poly.rb</code>では、型が広がったメソッド（inference）が1件、箱に入った演算が重なる場所（advice）が4件でした。adviceはループの深さで順位を付けた<strong>静的な見積もり</strong>なので、直す前に実測で確かめます。</p>
 <h2 id="s3">どこが遅いか：--profile</h2>
 <figure class="code sh"><pre tabindex="0"><code>spinel fib.rb --profile -o fibp
 perf record -g ./fibp
