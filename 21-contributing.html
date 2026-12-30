@@ -35,7 +35,7 @@
 <div class="tbl"><table><thead><tr><th>症状</th><th>最初に見る場所</th></tr></thead><tbody><tr><td>型が広がりすぎる</td><td><code>--warn-widen</code>、<code>src/analyze_pass.c</code>、<code>src/types.c</code></td></tr><tr><td>違うメソッドが呼ばれる</td><td><code>src/call_plan.c</code>、<code>src/analyze_elab.c</code></td></tr><tr><td>組み込みメソッドの答えが違う</td><td><code>src/builtin_ops.c</code>と<code>lib/</code>の関数</td></tr><tr><td>生成されたCがコンパイルできない</td><td><code>src/codegen_*.c</code></td></tr><tr><td>時々クラッシュする</td><td><code>SPINEL_GC_STRESS=2</code>、<code>--debug</code></td></tr><tr><td>最適化で答えが変わる</td><td><code>spinel bisect</code></td></tr></tbody></table></div>
 <p><code>src/codegen_call_*.c</code>は、<code>_string</code>、<code>_array</code>、<code>_hash</code>、<code>_io</code>のように、レシーバの種類で分かれています。</p>
 <h2 id="s3">小さく再現する</h2>
-<p><code>spinel-reduce</code>は、問題が起きるプログラムを自動で小さくします。<code>spinel-flatten</code>は、<code>require</code>でつながった複数のファイルを1つにまとめます。報告する前に使うと、相手も自分も助かります。</p>
+<p><code>spinel-reduce</code>は、問題が起きるプログラムを自動で小さくします。<code>spinel-flatten</code>は、<code>require</code>でつながった複数のファイルを1つにまとめます。報告する前に使うと、原因を絞り込みやすくなり、報告を受ける側も再現しやすくなります。</p>
 <h2 id="s4">テストの形</h2>
 <p><code>test/</code>の多くは、<code>foo.rb</code>と、期待する出力<code>foo.rb.expected</code>の組です。ファイル名が内容を表しているので、仕様を調べる辞書にもなります。</p>
 <figure class="code sh"><pre tabindex="0"><code>ls test | grep string_succ     <span class="com"># 名前で探す</span></code></pre></figure>
