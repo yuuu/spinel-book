@@ -69,7 +69,7 @@
 <p>生成されたCを数えると、<code>safe</code>には<code>setjmp</code>が1つあり、<code>pure</code>には1つもありませんでした。整数の足し算は、既定のモードでは例外を起こしうるため、<code>safe</code>では消せません。</p>
 <p>このファイルの先頭には「見逃しは禁止」とあります。少しでも疑わしければ「起きうる」とします。</p>
 <h2 id="s4">ループの中の確認を減らす</h2>
-<p>Threadを使うプログラムは、ループのたびに「止まってほしいと言われていないか」を確認します。計算の軽いループでは、この確認自体が目立ちます。そこで、まとめて回します。</p>
+<p>Threadを使うプログラムは、ループのたびにGCなどのために停止を求められていないかを確認します。計算の軽いループでは、この確認自体が目立ちます。そこで、ループを最大1024回ずつに区切り、区切りごとに1度だけ確認します。</p>
 <figure class="code c"><figcaption>threads.rb の work から</figcaption><pre tabindex="0"><code><span class="kw">while</span> (({ <span class="kw">if</span> (SP_UNLIKELY(SP_SAFEPOINT_POLL())) sp_safepoint(); (lv_i &lt; lv_n); })) {
   sp_int _pr1 = SP_CHUNK_RUN(lv_i, lv_n, <span class="num">1024</span>, <span class="num">1LL</span>, <span class="num">1</span>, <span class="num">0</span>);
   <span class="kw">do</span> {
@@ -78,7 +78,6 @@
   } <span class="kw">while</span> (SP_CHUNK_MORE(lv_i, &lt;, _pr1));
   <span class="kw">if</span> (!((lv_i &lt; lv_n))) <span class="kw">break</span>;
 }</code></pre></figure>
-<p>確認は最大1024回に1度で済みます。</p>
 <h2 id="s5">GCの登録をまとめる</h2>
 <p>ポインタを持つ変数は、GCに場所を教える必要があります。1つずつ登録すると、Cコンパイラにとっても重い処理です。Spinelは、関数ごとに1つの構造体<code>_gcf</code>へまとめ、入口で1回だけ登録します（<a href="19-gc.html">第19章</a>）。</p>
 <h2 id="s6">説明どおりに最適化されるとは限らない</h2>
