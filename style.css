@@ -34,6 +34,10 @@ h1,h2,h3{line-height:1.4;text-wrap:balance}
 .toc li{break-inside:avoid;padding:2px 0}
 .toc a{text-decoration:none}
 h2{margin:56px 0 12px;font-size:25px}
+.copy-link{display:inline-grid;place-items:center;width:32px;height:32px;margin-left:6px;padding:0;border:0;border-radius:6px;background:none;color:var(--mute);vertical-align:middle;cursor:pointer;opacity:0;transition:opacity .15s}
+h2:hover .copy-link,.copy-link:focus-visible,.copy-link.done{opacity:1}
+.copy-link:hover{color:var(--gem);background:var(--soft)}.copy-link.done{color:var(--teal)}
+@media (hover:none){.copy-link{opacity:.7}}
 h3{margin:36px 0 8px;font-size:19px}
 p{margin:0 0 18px}
 main ul,main ol{padding-left:1.5em}
@@ -100,4 +104,4 @@ svg{display:block;max-width:100%;height:auto}
 .toc ul{columns:1}.bar span{display:none}
 .cover>div{grid-template-columns:minmax(0,1fr)}.cover svg{max-width:300px;margin:auto}
 h2{font-size:22px}th,td{padding:8px}}
-@media print{.bar,.side,.pn,.report{display:none}.wrap{display:block}}
+@media print{.bar,.side,.pn,.report,.copy-link{display:none}.wrap{display:block}}
