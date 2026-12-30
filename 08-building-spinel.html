@@ -43,7 +43,7 @@ sudo make install    <span class="com"># 任意。/usr/local に入れる</span>
 <aside class="warn"><strong>注意</strong><p>READMEには<code>build/spinel</code>や<code>sp_runtime.h</code>という名前が残っていますが、現在の実物は<code>bin/spinel</code>と<code>lib/spinel_rt.h</code>です。</p></aside>
 <p>ランタイムが分かれているのは、使わない機能のコストを負わないためです。Threadを使わないプログラムには、スケジューラも、そのためのロックも入りません。</p>
 <h2 id="s4">ソースを更新したら</h2>
-<p><code>git pull</code>のあとは、もう一度<code>make</code>してください。コンパイラと<code>lib/</code>は対で動くので、<code>bin/spinel</code>だけ古いと、生成されたCとランタイムが食い違います。<code>spinel --version</code>が、どの版からビルドしたかを表示します。</p>
+<p><code>git pull</code>のあとは、もう一度<code>make</code>してください。コンパイラと<code>lib/</code>は同じ版の組み合わせで動く前提なので、<code>bin/spinel</code>だけ古いと、生成されたCとランタイムが食い違います。<code>spinel --version</code>が、どの版からビルドしたかを表示します。</p>
 <h2 id="s5">開発用の設定</h2>
 <ul><li><code>config.mk</code>に<code>COPT=-O0 -g0</code>と書くと、コンパイラ自身を最適化せずにビルドします。直しながら試すときに待ち時間が減ります。</li><li><code>local.mk</code>は個人用の設定で、gitの管理外です。</li><li><code>ccache</code>か<code>sccache</code>が入っていると、自動で使われます。</li><li><code>make pgo</code>は、プロファイルに基づいて最適化したコンパイラを作ります。</li></ul>
 <h2 id="s6">make の主なターゲット</h2>
