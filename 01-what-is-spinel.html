@@ -44,7 +44,7 @@
 </svg><figcaption>Spinelの全体の流れ。解析とコード生成は同じプロセスで、同じデータ構造を共有します。</figcaption></figure>
 <h2 id="s2">CRubyとの違い</h2>
 <div class="tbl"><table><thead><tr><th>観点</th><th>CRuby</th><th>Spinel</th></tr></thead><tbody><tr><td>実行の形</td><td>ソースを読み、バイトコードをVMが実行する</td><td>先にバイナリを作り、それを直接実行する</td></tr><tr><td>型</td><td>値が実行時に持つ</td><td>コンパイル時に推論し、Cの型にする</td></tr><tr><td>メソッド呼び出し</td><td>実行時に探す（キャッシュあり）</td><td>分かるものはCの関数呼び出しになる</td></tr><tr><td><code>eval</code></td><td>使える</td><td>実行時に作る文字列は使えない</td></tr><tr><td>配布物</td><td>Rubyの処理系が必要</td><td>実行ファイル1つ</td></tr><tr><td>スレッド</td><td>GVLがある</td><td>GVLはなく、並列に走る</td></tr></tbody></table></div>
-<p>違いの根はひとつです。<strong>実行時に新しいコードが現れない</strong>と決めたので、プログラムの全部を見てから型や呼び出し先を決められます。速さも、できないことも、ここから出てきます。</p>
+<p>違いの根はひとつです。<strong>実行時に新しいコードが現れない</strong>と決めたので、プログラムの全部を見てから型や呼び出し先を決められます。速さも、できないことも、この前提から来ています。</p>
 <h2 id="s3">どのくらい速いのか</h2>
 <p><code>fib(34)</code>を計算して表示するだけのプログラムと、<code>Point</code>オブジェクトを100万回作るプログラムを、手元で3回ずつ測りました。</p>
 <div class="tbl"><table><thead><tr><th>プログラム</th><th>Spinel</th><th>Ruby 4.0.10</th><th>Ruby 4.0.10 + YJIT</th></tr></thead><tbody><tr><td><code>fib(34)</code></td><td>約4.2〜4.5ms</td><td>約445〜462ms</td><td>約93〜98ms</td></tr><tr><td><code>Point</code>を100万個</td><td>約5.6〜6.0ms</td><td>約146〜149ms</td><td>測定なし</td></tr></tbody></table></div>

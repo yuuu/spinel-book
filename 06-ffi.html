@@ -52,7 +52,7 @@
 <span class="kw">puts</span> Tiny.tiny_double(<span class="num">21</span>)   <span class="com"># =&gt; 42</span></code></pre></figure>
 <p>外部のライブラリをリンクするなら<code>ffi_lib &quot;name&quot;</code>、コンパイルのオプションを足すなら<code>ffi_cflags &quot;...&quot;</code>を使います。構造体は<code>ffi_struct</code>、コールバックは<code>ffi_callback</code>です。詳しくは<code>docs/FFI.md</code>にあります。</p>
 <h2 id="s3">逆に、Cから呼ぶ</h2>
-<p><code>--ext-init</code>と<code>--ext-entry</code>を使うと、Rubyで書いたモジュールをCから呼べるライブラリにできます。<code>--ext cruby</code>を足すと、CRubyの拡張ライブラリにするための橋渡しのCも生成されます。遅い部分だけをSpinelで書き、普段のRubyから使う、という構成が取れます。</p>
+<p><code>--ext-init</code>と<code>--ext-entry</code>を使うと、Rubyで書いたモジュールをCから呼べるライブラリにできます。<code>--ext cruby</code>を足すと、CRubyの拡張ライブラリにするための橋渡しをするCのコードも生成されます。遅い部分だけをSpinelで書き、普段のRubyから使う、という構成が取れます。</p>
 <h2 id="s4">Threadは並列に走る</h2>
 <p>SpinelにはGVLがありません。CPUを使う4つのスレッドは、実際に別々のコアで動きます。</p>
 <figure class="code ruby"><pre tabindex="0"><code>ths = <span class="num">4</span>.times.map { |k| Thread.new(k) { |j| work(<span class="num">100_000_000</span> + j) } }
