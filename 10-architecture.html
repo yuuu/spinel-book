@@ -31,7 +31,7 @@
 <p>Spinelを読むときは、いつ動くコードなのかを区別します。</p>
 <ul><li><strong>コンパイラ</strong>（<code>src/</code>）は、<code>spinel app.rb</code>を実行した瞬間に動きます。Rubyを読み、Cを書きます。</li><li><strong>ランタイム</strong>（<code>lib/</code>）は、できたバイナリの中で動きます。文字列、配列、GC、例外、スレッドを受け持ちます。</li></ul>
 <p>生成されたCは、この2つの間の接点です。コンパイラは<code>lib/</code>の関数やマクロの名前を知っていて、それを呼ぶCを書きます。</p>
-<figure class="dia"><svg viewBox="0 0 760 330" role="img" aria-label="コンパイル時はsrcの各段がNodeTableとCompilerを共有してCを作り、実行時はそのCがlibのランタイムを呼ぶ">
+<figure class="dia"><svg viewBox="0 0 760 330" role="img" aria-label="コンパイル時はsrcの各工程がNodeTableとCompilerを共有してCを作り、実行時はそのCがlibのランタイムを呼ぶ">
 <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="currentColor"/></marker></defs>
 <rect class="g" x="6" y="8" width="748" height="180" rx="8"/><text class="h" x="20" y="32">コンパイル時：src/</text>
 <rect class="b" x="24" y="48" width="160" height="50" rx="6"/><text x="104" y="69" text-anchor="middle">フロントエンド</text><text class="m" x="104" y="88" text-anchor="middle">spinel_parse.c</text>
@@ -47,7 +47,7 @@
 <rect class="b" x="608" y="258" width="130" height="46" rx="6"/><text x="673" y="286" text-anchor="middle">正規表現</text></g>
 <g class="a" marker-end="url(#ar)"><path d="M184 73h38"/><path d="M384 73h38"/><path d="M584 73h48"/><path d="M104 98v34"/><path d="M290 98v34"/><path d="M318 134V100"/><path d="M504 134V100"/><path d="M684 98v118"/></g>
 <text class="m" x="694" y="206">呼ぶ</text>
-</svg><figcaption>各段はファイルを介さず、同じメモリ上の表を読み書きします。</figcaption></figure>
+</svg><figcaption>各工程はファイルを介さず、同じメモリ上の表を読み書きします。</figcaption></figure>
 <h2 id="s2">ソースツリー</h2>
 <div class="tbl"><table><thead><tr><th>場所</th><th>中身</th></tr></thead><tbody><tr><td><code>src/</code></td><td>コンパイラ本体（C）</td></tr><tr><td><code>lib/</code></td><td>ランタイム（C）と、同梱の<code>require</code>先</td></tr><tr><td><code>builtins/</code></td><td>Rubyで書かれた組み込みメソッド。プログラムと一緒にコンパイルされる</td></tr><tr><td><code>packages/</code></td><td><code>json</code>などの同梱パッケージ</td></tr><tr><td><code>tools/</code></td><td><code>spinel diff</code>などの道具</td></tr><tr><td><code>test/</code>、<code>benchmark/</code></td><td>テストとベンチマーク</td></tr><tr><td><code>docs/internals/</code></td><td>内部設計の文書</td></tr></tbody></table></div>
 <p><code>builtins/</code>は面白い場所です。<code>Comparable</code>や<code>Enumerable</code>の一部はRubyで書かれ、呼び出す型に合わせてユーザーのコードと同じように特殊化されます。</p>
@@ -59,7 +59,7 @@
 <p><code>docs/internals/architecture.md</code>から読み取れる原則は、「<strong>1つの判断は1か所で</strong>」です。どのメソッドが呼ばれるか、値がCでどんな形かといった問いには、それぞれ答える層が決まっています。推論とコード生成が別々に判断すると、両者がずれた瞬間に間違ったCが出るからです。</p>
 <div class="tbl"><table><thead><tr><th>問い</th><th>答える層</th><th>章</th></tr></thead><tbody><tr><td>組み込みメソッドは何を返すか</td><td>組み込み表の行</td><td><a href="15-calls.html">第15章</a></td></tr><tr><td>どのメソッドが呼ばれるか</td><td>呼び出し計画（CallPlan）</td><td><a href="15-calls.html">第15章</a></td></tr><tr><td>Cではどんな形の値か</td><td><code>Repr</code></td><td><a href="12-types-and-repr.html">第12章</a></td></tr><tr><td>定義はいつ有効になるか</td><td>ロードの記録</td><td><a href="11-frontend.html">第11章</a></td></tr><tr><td>値がどのクラスになりうるか</td><td>クラスの事実</td><td><a href="15-calls.html">第15章</a></td></tr><tr><td>例外が起きうるか</td><td>raiseの事実</td><td><a href="17-optimization.html">第17章</a></td></tr></tbody></table></div>
 <h2 id="s5">入口は2つの関数</h2>
-<ul><li><code>analyze_program</code>（<code>src/analyze.c:60540</code>）: 解析の全段を順に呼ぶ。</li><li><code>codegen_program</code>（<code>src/codegen.c:32969</code>）: 解析を呼び、Cを組み立てる。</li></ul>
+<ul><li><code>analyze_program</code>（<code>src/analyze.c:60540</code>）: 解析の全フェーズを順に呼ぶ。</li><li><code>codegen_program</code>（<code>src/codegen.c:32969</code>）: 解析を呼び、Cを組み立てる。</li></ul>
 <p>この2つを開くと、残りの章の地図になります。</p>
 <h2 id="s6">手を動かす</h2>
 <ol><li><code>codegen_program</code>を開き、関数呼び出しだけを拾って読む。</li><li><code>src/</code>から3つのファイルを選び、先頭のコメントを読む。</li></ol>

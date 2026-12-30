@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>解析の流れ | Spinelのしくみ</title>
-<meta name="description" content="解析は、決まった順に並んだ約30の段からなります。順番に意味があります。">
+<meta name="description" content="解析は、決まった順に並んだ約30のフェーズからなります。順番に意味があります。">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Spinelのしくみ">
 <meta property="og:title" content="解析の流れ | Spinelのしくみ">
-<meta property="og:description" content="解析は、決まった順に並んだ約30の段からなります。順番に意味があります。">
+<meta property="og:description" content="解析は、決まった順に並んだ約30のフェーズからなります。順番に意味があります。">
 <meta property="og:url" content="https://yuuu.github.io/spinel-book/13-analyze.html">
 <meta property="og:image" content="https://yuuu.github.io/spinel-book/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -25,10 +25,10 @@
 <div class="wrap">
 <nav class="side" aria-label="章の一覧"><details open><summary>章の一覧</summary><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">調べる道具</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html" aria-current=page>解析の流れ</a></li><li value="14"><a href="14-fixpoint.html">型推論の不動点</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを歩き、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></details></nav>
 <main>
-<header class="chap"><p>第13章</p><h1>解析の流れ</h1><p class="lead">解析は、決まった順に並んだ約30の段からなります。順番に意味があります。</p></header>
-<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">全体の並び</a></li><li><a href="#s2">準備の段</a></li><li><a href="#s3">不動点の段</a></li><li><a href="#s4">確定の段</a></li><li><a href="#s5">記録の段</a></li><li><a href="#s6">時間の内訳</a></li><li><a href="#s7">手を動かす</a></li></ul></nav>
+<header class="chap"><p>第13章</p><h1>解析の流れ</h1><p class="lead">解析は、決まった順に並んだ約30のフェーズからなります。順番に意味があります。</p></header>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">全体の並び</a></li><li><a href="#s2">準備のフェーズ</a></li><li><a href="#s3">不動点のフェーズ</a></li><li><a href="#s4">確定のフェーズ</a></li><li><a href="#s5">記録のフェーズ</a></li><li><a href="#s6">時間の内訳</a></li><li><a href="#s7">手を動かす</a></li></ul></nav>
 <h2 id="s1">全体の並び</h2>
-<p><code>analyze_program</code>（<code>src/analyze.c:60540</code>）は、<code>AN_PHASE</code>というマクロで段を順に呼びます。名前は<code>--timing</code>の出力と対応します。</p>
+<p><code>analyze_program</code>（<code>src/analyze.c:60540</code>）は、<code>AN_PHASE</code>というマクロでフェーズを順に呼びます。名前は<code>--timing</code>の出力と対応します。</p>
 <figure class="dia"><svg viewBox="0 0 760 130" role="img" aria-label="解析の4つのまとまり。準備、不動点、確定、記録の順に進む">
 <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="currentColor"/></marker></defs>
 <rect class="b" x="6" y="30" width="160" height="60" rx="6"/><text class="h" x="86" y="55" text-anchor="middle">準備</text><text class="m" x="86" y="76" text-anchor="middle">形を整え、表を作る</text>
@@ -37,24 +37,24 @@
 <rect class="b" x="600" y="30" width="154" height="60" rx="6"/><text class="h" x="677" y="55" text-anchor="middle">記録</text><text class="m" x="677" y="76" text-anchor="middle">生成用の事実を残す</text>
 <g class="a" marker-end="url(#ar)"><path d="M166 60h36"/><path d="M364 60h36"/><path d="M562 60h36"/><path d="M314 30c0-26-60-26-60-2"/></g>
 </svg><figcaption>解析の大きな流れ。この4分類は本書での整理で、ソース上の区分ではありません。</figcaption></figure>
-<h2 id="s2">準備の段</h2>
-<div class="tbl"><table><thead><tr><th>段</th><th>すること</th></tr></thead><tbody><tr><td><code>desugar_register</code></td><td>構文を単純にし、メソッドやクラスを登録する</td></tr><tr><td><code>class_structure</code></td><td>継承、mixinなど、クラスの形を決める</td></tr><tr><td><code>block_inline</code></td><td>ブロックの展開に向けた準備</td></tr><tr><td><code>pre_fixpoint</code></td><td>不動点の前に決まる事実を求める</td></tr><tr><td><code>cls_facts</code></td><td>各値が取りうるユーザークラスの集合を求める</td></tr></tbody></table></div>
+<h2 id="s2">準備のフェーズ</h2>
+<div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>desugar_register</code></td><td>構文を単純にし、メソッドやクラスを登録する</td></tr><tr><td><code>class_structure</code></td><td>継承、mixinなど、クラスの形を決める</td></tr><tr><td><code>block_inline</code></td><td>ブロックの展開に向けた準備</td></tr><tr><td><code>pre_fixpoint</code></td><td>不動点の前に決まる事実を求める</td></tr><tr><td><code>cls_facts</code></td><td>各値が取りうるユーザークラスの集合を求める</td></tr></tbody></table></div>
 <p><code>cls_facts</code>が<strong>型推論より前</strong>にあることに注目してください。「この変数に入るのは<code>Dog</code>か<code>Cat</code>だけ」という情報があれば、推論の最中に呼び出し先を絞れます。</p>
-<h2 id="s3">不動点の段</h2>
-<p>引数、戻り値、変数の型を、変わらなくなるまで繰り返し求めます。中心となる段なので、<a href="14-fixpoint.html">第14章</a>で詳しく見ます。</p>
-<h2 id="s4">確定の段</h2>
-<div class="tbl"><table><thead><tr><th>段</th><th>すること</th></tr></thead><tbody><tr><td><code>procs</code></td><td>Procやラムダの扱いを決める</td></tr><tr><td><code>late_widen</code></td><td>混在や成長が見込まれる値を広い型に移す</td></tr><tr><td><code>nullable_returns</code></td><td><code>nil</code>を返しうる戻り値に印を付ける</td></tr><tr><td><code>storage</code></td><td>変数をスタックに置くか、ヒープに置くか決める</td></tr><tr><td><code>value_types</code></td><td>値として扱えるクラスを選ぶ（<a href="12-types-and-repr.html">第12章</a>）</td></tr></tbody></table></div>
+<h2 id="s3">不動点のフェーズ</h2>
+<p>引数、戻り値、変数の型を、変わらなくなるまで繰り返し求めます。中心となるフェーズなので、<a href="14-fixpoint.html">第14章</a>で詳しく見ます。</p>
+<h2 id="s4">確定のフェーズ</h2>
+<div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>procs</code></td><td>Procやラムダの扱いを決める</td></tr><tr><td><code>late_widen</code></td><td>混在や成長が見込まれる値を広い型に移す</td></tr><tr><td><code>nullable_returns</code></td><td><code>nil</code>を返しうる戻り値に印を付ける</td></tr><tr><td><code>storage</code></td><td>変数をスタックに置くか、ヒープに置くか決める</td></tr><tr><td><code>value_types</code></td><td>値として扱えるクラスを選ぶ（<a href="12-types-and-repr.html">第12章</a>）</td></tr></tbody></table></div>
 <p>ここまで来ると型は動きません。だから「インスタンス変数がすべて整数か」のような、最終的な型が必要な判断ができます。</p>
-<h2 id="s5">記録の段</h2>
-<div class="tbl"><table><thead><tr><th>段</th><th>すること</th></tr></thead><tbody><tr><td><code>builtin_entries</code></td><td>組み込みメソッドの呼び出しに必要な情報を用意する</td></tr><tr><td><code>operand_order</code></td><td>引数を評価する順序を守るべき箇所を記録する</td></tr><tr><td><code>arm_facts</code></td><td>分岐して呼ぶときの、各枝の情報を残す</td></tr><tr><td><code>raise_facts</code></td><td>例外が起きえない範囲を求める</td></tr></tbody></table></div>
+<h2 id="s5">記録のフェーズ</h2>
+<div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>builtin_entries</code></td><td>組み込みメソッドの呼び出しに必要な情報を用意する</td></tr><tr><td><code>operand_order</code></td><td>引数を評価する順序を守るべき箇所を記録する</td></tr><tr><td><code>arm_facts</code></td><td>分岐して呼ぶときの、各枝の情報を残す</td></tr><tr><td><code>raise_facts</code></td><td>例外が起きえない範囲を求める</td></tr></tbody></table></div>
 <p><code>operand_order</code>が要るのは、Cでは関数の引数を評価する順序が決まっていないからです。Rubyは左から右と決まっているので、副作用がある引数は一時変数に出しておきます。</p>
 <h2 id="s6">時間の内訳</h2>
 <p><code>types.rb</code>（クラス1つ、メソッド3つ）の<code>--timing</code>から、大きいものを抜き出しました。</p>
-<div class="tbl"><table><thead><tr><th>段</th><th>時間</th></tr></thead><tbody><tr><td><code>desugar_register</code></td><td>6.0ms</td></tr><tr><td>不動点</td><td>5.3ms（5周）</td></tr><tr><td><code>cls_facts</code></td><td>3.5ms</td></tr><tr><td><code>pre_fixpoint</code></td><td>1.1ms</td></tr><tr><td>解析の合計</td><td>20.4ms</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>フェーズ</th><th>時間</th></tr></thead><tbody><tr><td><code>desugar_register</code></td><td>6.0ms</td></tr><tr><td>不動点</td><td>5.3ms（5周）</td></tr><tr><td><code>cls_facts</code></td><td>3.5ms</td></tr><tr><td><code>pre_fixpoint</code></td><td>1.1ms</td></tr><tr><td>解析の合計</td><td>20.4ms</td></tr></tbody></table></div>
 <p>小さなプログラムの割に準備が重いのは、<code>builtins/</code>のRubyコードも一緒に扱うためだと考えられます。</p>
-<aside class="note"><strong>補足</strong><p><code>block_inline</code>などの細かな役割は、段の名前とコメントから要約したものです。触るときは、必ずその関数を読んでください。</p></aside>
+<aside class="note"><strong>補足</strong><p><code>block_inline</code>などの細かな役割は、フェーズの名前とコメントから要約したものです。触るときは、必ずその関数を読んでください。</p></aside>
 <h2 id="s7">手を動かす</h2>
-<ol><li>自分のプログラムを<code>--timing</code>でコンパイルし、最も長い段を探す。</li><li><code>analyze.c</code>の<code>AN_PHASE</code>を検索し、気になる段の関数へ飛ぶ。</li></ol>
+<ol><li>自分のプログラムを<code>--timing</code>でコンパイルし、最も長いフェーズを探す。</li><li><code>analyze.c</code>の<code>AN_PHASE</code>を検索し、気になるフェーズの関数へ飛ぶ。</li></ol>
 <p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
 <nav class="pn" aria-label="前後の章"><a rel="prev" href="12-types-and-repr.html"><small>前の章</small>型と表現</a><a rel="next" href="14-fixpoint.html"><small>次の章</small>型推論の不動点</a></nav>
 </main>
