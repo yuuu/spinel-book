@@ -48,7 +48,7 @@ _gcf.p[<span class="num">0</span>] = SP_GC_ENTRY_PTR(lv_h);</code></pre></figure
 <path class="a" marker-end="url(#ar)" d="M115 72v26"/>
 <text class="h" x="420" y="112">ビットマップ</text>
 <text x="420" y="140">使用中　1 1 0 1 0 …</text><text x="420" y="162">マーク　1 0 0 1 0 …</text>
-<text class="m" x="420" y="190">2番目は使用中だが印がない → 回収できる</text>
+<text class="m" x="420" y="190">2番目は使用中だがマークがない → 回収できる</text>
 <path class="a" marker-end="url(#ar)" d="M334 143h76"/>
 </svg><figcaption>スラブの構造。ビットマップは若い世代、古い世代などに分かれていますが、図では単純にしています。</figcaption></figure>
 <ul><li>大きさは27段階で、32バイトから2,048バイトまで。</li><li>それより大きいものは<code>malloc</code>を使う。</li><li>オブジェクトの前には48バイトのヘッダが付く。</li></ul>
@@ -58,7 +58,7 @@ _gcf.p[<span class="num">0</span>] = SP_GC_ENTRY_PTR(lv_h);</code></pre></figure
 wk-&gt;rnext[<span class="num">0</span>][cls] = p + csize;</code></pre></figure>
 <p>使用状況をビットで持つので、回収は64個分をまとめて計算できます。不要になったオブジェクトのメモリに触らずに済むのも利点です。</p>
 <h2 id="s4">マーク</h2>
-<p>登録されたルートから、<code>_gc_scan</code>関数（<a href="16-codegen.html">第16章</a>）を使ってたどり、届いたものに印を付けます。印は「済み」という1ビットではなく、<strong>回収の番号</strong>です。番号を1つ進めるだけで、前回の印がすべて無効になり、1つずつ消す必要がありません。</p>
+<p>登録されたルートから、<code>_gc_scan</code>関数（<a href="16-codegen.html">第16章</a>）を使ってたどり、届いたものをマークします。マークの値は「済み」を表す1ビットではなく、<strong>回収の番号</strong>です。番号を1つ進めるだけで、前回のマークがすべて無効になり、1つずつ消す必要がありません。</p>
 <h2 id="s5">世代別と書き込みバリア</h2>
 <p>多くのオブジェクトはすぐに死にます。そこで、普段は若いものだけを調べ、ときどき全体を調べます。全体の回収は8回に1回が基準で、状況に応じて1〜128の範囲で変わります。</p>
 <p>困るのは、古いオブジェクトが若いオブジェクトを指すときです。古いほうを調べないと、若いほうを見落とします。そこで、ポインタを書き込むたびに記録します。</p>
@@ -70,7 +70,7 @@ wk-&gt;rnext[<span class="num">0</span>][cls] = p + csize;</code></pre></figure>
  &quot;threshold&quot; =&gt; 13145904, &quot;cycle&quot; =&gt; 16, &quot;full_runs&quot; =&gt; 5,
  &quot;remembered&quot; =&gt; 0, &quot;remembered_peak&quot; =&gt; 0}</code></pre></figure>
 <p>16回の回収のうち、全体を調べたのは5回でした。</p>
-<div class="tbl"><table><thead><tr><th>変数</th><th>はたらき</th></tr></thead><tbody><tr><td><code>SPINEL_GC_PHASES=1</code></td><td>回収の時間の内訳を出す</td></tr><tr><td><code>SPINEL_GC_MINOR=0</code></td><td>若い世代だけのマークをやめる</td></tr><tr><td><code>SPINEL_GC_STRESS=2</code></td><td>確保のたびに回収し、不要になった領域を<code>0xdb</code>で塗る</td></tr><tr><td><code>SPINEL_GC_VERIFY=1</code></td><td>印を付ける相手が正しいか検査する</td></tr><tr><td><code>SPINEL_MAX_HEAP_MB</code></td><td>メモリの上限（Linuxのみ）</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>変数</th><th>はたらき</th></tr></thead><tbody><tr><td><code>SPINEL_GC_PHASES=1</code></td><td>回収の時間の内訳を出す</td></tr><tr><td><code>SPINEL_GC_MINOR=0</code></td><td>若い世代だけのマークをやめる</td></tr><tr><td><code>SPINEL_GC_STRESS=2</code></td><td>確保のたびに回収し、不要になった領域を<code>0xdb</code>で塗る</td></tr><tr><td><code>SPINEL_GC_VERIFY=1</code></td><td>マークする対象が正しいか検査する</td></tr><tr><td><code>SPINEL_MAX_HEAP_MB</code></td><td>メモリの上限（Linuxのみ）</td></tr></tbody></table></div>
 <p><code>SPINEL_GC_STRESS=2</code>は、登録漏れを見つける強力な手段です。登録漏れがあっても普段は偶然動いてしまうので、わざと最悪の条件を作ります。</p>
 <h2 id="s7">文書と実装の食い違い</h2>
 <p><code>docs/internals/gc.md</code>は良い解説ですが、いくつか古い記述があります。確かめた範囲で挙げます。</p>
