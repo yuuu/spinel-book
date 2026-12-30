@@ -50,7 +50,7 @@
 }</code></pre></figure>
 <p>シグナルの管理は外側の1回だけで行い、再帰は内側の<code>__pure</code>だけで回ります。内側には余計な処理がないので、Cコンパイラが再帰を展開しやすくなります。実装は<code>src/codegen.c:792</code>付近です。</p>
 <h2 id="s3">例外が起きないなら、setjmpは要らない</h2>
-<p><code>setjmp</code>には費用がかかり、周辺の最適化も妨げます。<code>src/analyze_raise.c</code>は、<code>begin</code>の中で例外が起きうるかを調べます。</p>
+<p><code>setjmp</code>にはコストがかかり、周辺の最適化も妨げます。<code>src/analyze_raise.c</code>は、<code>begin</code>の中で例外が起きうるかを調べます。</p>
 <figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> safe(a, b)
   <span class="kw">begin</span>
     a + b      <span class="com"># あふれるとRangeError</span>

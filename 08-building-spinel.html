@@ -41,7 +41,7 @@ sudo make install    <span class="com"># 任意。/usr/local に入れる</span>
 <h2 id="s3">何が作られるか</h2>
 <div class="tbl"><table><thead><tr><th>生成物</th><th>役割</th></tr></thead><tbody><tr><td><code>bin/spinel</code></td><td>コンパイラ本体</td></tr><tr><td><code>bin/spin</code></td><td>プロジェクト管理ツール。Rubyで書かれ、Spinel自身でコンパイルされる</td></tr><tr><td><code>bin/spinel-doctor</code>など</td><td><a href="07-tools.html">第7章</a>のツール</td></tr><tr><td><code>lib/libspinel_rt.a</code></td><td>通常のランタイム</td></tr><tr><td><code>lib/libspinel_rt_mt.a</code></td><td>Threadを使うプログラム用のランタイム</td></tr><tr><td><code>lib/libspinel_rt_nogc.a</code></td><td><code>--gc=none</code>用のランタイム</td></tr><tr><td><code>packages/*/build/</code></td><td>同梱パッケージのうち、Cで書かれた部分</td></tr></tbody></table></div>
 <aside class="warn"><strong>注意</strong><p>READMEには<code>build/spinel</code>や<code>sp_runtime.h</code>という名前が残っていますが、現在の実物は<code>bin/spinel</code>と<code>lib/spinel_rt.h</code>です。</p></aside>
-<p>ランタイムが分かれているのは、使わない機能の費用を払わないためです。Threadを使わないプログラムには、スケジューラも、そのためのロックも入りません。</p>
+<p>ランタイムが分かれているのは、使わない機能のコストを負わないためです。Threadを使わないプログラムには、スケジューラも、そのためのロックも入りません。</p>
 <h2 id="s4">ソースを更新したら</h2>
 <p><code>git pull</code>のあとは、もう一度<code>make</code>してください。コンパイラと<code>lib/</code>は対で動くので、<code>bin/spinel</code>だけ古いと、生成されたCとランタイムが食い違います。<code>spinel --version</code>が、どの版からビルドしたかを表示します。</p>
 <h2 id="s5">開発用の設定</h2>

@@ -81,7 +81,7 @@ sp_int *_cellh_n = NULL;        <span class="com">/* 捕まえるときに作る
   _cell_n = _cellh_n = (sp_int *)sp_gc_alloc(<span class="kw">sizeof</span>(sp_int), NULL, NULL);
   *_cell_n = _cellv_n;
 }</code></pre></figure>
-<p><code>n</code>の置き場所は、ラムダを作る瞬間に初めてヒープへ移ります。ラムダが作られない経路では、確保の費用がかかりません。</p>
+<p><code>n</code>の置き場所は、ラムダを作る瞬間に初めてヒープへ移ります。ラムダが作られない経路では、確保のコストがかかりません。</p>
 <h2 id="s7">例外処理</h2>
 <p><code>begin</code>と<code>rescue</code>は、Cの<code>setjmp</code>になります。</p>
 <figure class="code c"><figcaption>骨組み</figcaption><pre tabindex="0"><code><span class="kw">if</span> (setjmp(sp_exc_stack[sp_exc_top-<span class="num">1</span>]) == <span class="num">0</span>) {
