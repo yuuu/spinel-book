@@ -34,10 +34,11 @@ h1,h2,h3{line-height:1.4;text-wrap:balance}
 .toc li{break-inside:avoid;padding:2px 0}
 .toc a{text-decoration:none}
 h2{margin:56px 0 12px;font-size:25px}
-.copy-link{display:inline-grid;place-items:center;width:32px;height:32px;margin-left:6px;padding:0;border:0;border-radius:6px;background:none;color:var(--mute);vertical-align:middle;cursor:pointer;opacity:0;transition:opacity .15s}
-h2:hover .copy-link,.copy-link:focus-visible,.copy-link.done{opacity:1}
-.copy-link:hover{color:var(--gem);background:var(--soft)}.copy-link.done{color:var(--teal)}
-@media (hover:none){.copy-link{opacity:.7}}
+.copy-link{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:4px;padding:0;border:0;border-radius:4px;background:none;color:var(--mute);vertical-align:middle;cursor:pointer;opacity:0;transition:opacity .15s,color .15s}
+h2:hover .copy-link{opacity:.45}.copy-link:hover,.copy-link:focus-visible,.copy-link.done{opacity:1}
+.copy-link:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.copy-link:hover{color:var(--gem)}.copy-link.done{color:var(--teal)}
+@media (hover:none){.copy-link{opacity:.3}}
 h3{margin:36px 0 8px;font-size:19px}
 p{margin:0 0 18px}
 main ul,main ol{padding-left:1.5em}
@@ -105,3 +106,27 @@ svg{display:block;max-width:100%;height:auto}
 .cover>div{grid-template-columns:minmax(0,1fr)}.cover svg{max-width:300px;margin:auto}
 h2{font-size:22px}th,td{padding:8px}}
 @media print{.bar,.side,.pn,.report,.copy-link{display:none}.wrap{display:block}}
+/* フッター */
+.site-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 20px;border-top:1px solid var(--line);margin-top:24px;padding:16px 72px calc(16px + env(safe-area-inset-bottom));font-size:14px;color:var(--mute)}
+.site-foot a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;color:var(--mute);text-decoration:none;border-radius:6px}
+.site-foot a:hover{color:var(--ink);background:var(--soft)}
+/* TOPへ戻る */
+.to-top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--gem);box-shadow:0 2px 10px rgb(0 0 0 / .15);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{background:var(--soft)}
+.to-top:focus-visible,.menu-btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+/* ハンバーガーメニュー */
+.menu-btn,.nav-backdrop{display:none}
+@media(max-width:960px){
+.bar{min-height:56px;padding-block:6px}
+.bar span{margin-left:auto}
+.menu-btn{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:6px;background:none;color:#fff;cursor:pointer}
+.side{position:fixed;top:var(--bar-h,56px);right:0;bottom:0;z-index:4;width:min(320px,86vw);overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 32px;background:var(--bg);border:0;border-left:1px solid var(--line);box-shadow:-4px 0 20px rgb(0 0 0 / .18);transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility .25s}
+.nav-open .side{transform:none;visibility:visible}
+.side summary{display:none}
+.side a{padding:8px 6px}
+.nav-backdrop{display:block;position:fixed;inset:var(--bar-h,56px) 0 0;z-index:3;background:rgb(0 0 0 / .4);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.nav-open .nav-backdrop{opacity:1;visibility:visible}
+.nav-open{overflow:hidden}}
+@media(prefers-reduced-motion:reduce){.side,.nav-backdrop,.to-top{transition:none}}
+@media print{.site-foot,.to-top,.menu-btn,.nav-backdrop{display:none}}
