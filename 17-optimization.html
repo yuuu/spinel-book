@@ -83,7 +83,7 @@
 <h2 id="s6">説明どおりに最適化されるとは限らない</h2>
 <p>READMEは、<code>a + b + c + d</code>のような文字列の連結が<code>sp_str_concat4</code>にまとまると説明しています。しかし手元の例では、<code>sp_str_plus</code>の入れ子になりました。条件によるのか、説明が古いのかは確認していません。<strong>最適化が効いたかは、必ず<code>-S</code>で見る</strong>のが安全です。</p>
 <h2 id="s7">間違った最適化を探す仕組み</h2>
-<p>最適化の条件判定が間違っていると、答えが変わります。Spinelは、危険のある最適化を行う前に<code>src/decide.c</code>へ届け出ます。</p>
+<p>最適化の条件判定が間違っていると、答えが変わります。Spinelは、危険のある最適化を行う前に<code>src/decide.c</code>の関数で、適用してよいかを確認します。適用した判断は記録できます。</p>
 <figure class="code text"><figcaption>判断の名前の例（tools/README.md より）</figcaption><pre tabindex="0"><code>nn-read@app.rb:12:5:x
 root-elide@Lut#load:@lut
 root-frame@main</code></pre></figure>
