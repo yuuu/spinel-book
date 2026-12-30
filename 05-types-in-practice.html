@@ -56,7 +56,7 @@ note: passed `&quot;a&quot;` is String, where the slot was Integer (two kinds me
   <span class="com">/* 中略 */</span>
   <span class="kw">return</span> sp_poly_add(lv_a, lv_b);
 }</code></pre></figure>
-<p>後者の<code>sp_RbVal</code>は、タグ付きの16バイトの箱です。演算のたびにタグを見て分岐し、GCにも登録が要ります。</p>
+<p>後者の<code>sp_RbVal</code>は、タグ付きの16バイトの箱です。演算のたびにタグを見て分岐し、GCへの登録も必要です。</p>
 <h2 id="s3">遅くなる書き方、直し方</h2>
 <p>配列に整数と浮動小数点数を混ぜたループを、2,000万回まわしました。</p>
 <figure class="code ruby"><figcaption>混ざった配列</figcaption><pre tabindex="0"><code>b = [<span class="num">1</span>, <span class="num">2.5</span>, <span class="num">3</span>]
