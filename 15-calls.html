@@ -26,13 +26,13 @@
 <nav class="side" aria-label="章の一覧"><div class="side-inner"><p class="side-title">章の一覧</p><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">検証と計測のツール</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html">型が決まるまで繰り返す（不動点）</a></li><li value="15"><a href="15-calls.html" aria-current=page>呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを読み、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></div></nav>
 <main>
 <header class="chap"><p>第15章</p><h1>呼び出しを解決する</h1><p class="lead">Rubyのプログラムは、ほとんどがメソッド呼び出しです。<code>a.speak</code>が何を指すのか、コンパイラはどう決めるのでしょうか。</p></header>
-<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">2つの行き先</a></li><li><a href="#s2">呼び出し計画</a></li><li><a href="#s3">分岐する呼び出しを見る</a></li><li><a href="#s4">枝を減らす：クラスの事実</a></li><li><a href="#s5">組み込み表</a></li><li><a href="#s6">sendの扱い</a></li><li><a href="#s7">手を動かす</a></li></ul></nav>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">2つの行き先</a></li><li><a href="#s2">呼び出し計画</a></li><li><a href="#s3">分岐する呼び出しを見る</a></li><li><a href="#s4">分岐を減らす：クラスの事実</a></li><li><a href="#s5">組み込み表</a></li><li><a href="#s6">sendの扱い</a></li><li><a href="#s7">手を動かす</a></li></ul></nav>
 <h2 id="s1">2つの行き先</h2>
 <p>呼び出しの行き先は、大きく2つに分かれます。</p>
 <ul><li><strong>ユーザーのメソッド</strong>: 呼び出し計画（CallPlan）が決めます。</li><li><strong>組み込みのメソッド</strong>: 組み込み表の行が決めます。</li></ul>
 <h2 id="s2">呼び出し計画</h2>
 <p><code>src/call_plan.h</code>の<code>cplan_user(c, id)</code>は、「ノード<code>id</code>の呼び出しは、どのユーザーメソッドに届くか」に答えます。答え方は次のどれかです。</p>
-<div class="tbl"><table><thead><tr><th>値</th><th>意味</th></tr></thead><tbody><tr><td><code>CP_NONE</code></td><td>ユーザーのメソッドではない</td></tr><tr><td><code>CP_DIRECT</code></td><td>行き先は1つ。直接呼ぶ</td></tr><tr><td><code>CP_SWITCH</code></td><td>実行時のクラスで分岐する</td></tr><tr><td><code>CP_PER_ARM</code></td><td>分岐し、枝ごとに引数の渡し方も変える</td></tr><tr><td><code>CP_REFUSE</code></td><td>扱えないので拒否する</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>値</th><th>意味</th></tr></thead><tbody><tr><td><code>CP_NONE</code></td><td>ユーザーのメソッドではない</td></tr><tr><td><code>CP_DIRECT</code></td><td>行き先は1つ。直接呼ぶ</td></tr><tr><td><code>CP_SWITCH</code></td><td>実行時のクラスで分岐する</td></tr><tr><td><code>CP_PER_ARM</code></td><td>分岐し、分岐先ごとに引数の渡し方も変える</td></tr><tr><td><code>CP_REFUSE</code></td><td>扱えないので拒否する</td></tr></tbody></table></div>
 <p>推論もコード生成も、同じ計画に尋ねます。推論が「<code>Dog#speak</code>だ」と思い、生成が別のメソッドを呼ぶ、というずれを防ぐためです。<code>--plan-check</code>は、この2つが一致するかを検査します。</p>
 <h2 id="s3">分岐する呼び出しを見る</h2>
 <figure class="code ruby"><pre tabindex="0"><code><span class="kw">class</span> Dog
@@ -48,9 +48,9 @@
   <span class="kw">case</span> <span class="num">1</span>: _t8 = sp_strface_box_h(sp_Cat_speak((sp_Cat *)_gcf.v[<span class="num">0</span>].v.p)); <span class="kw">break</span>;
   <span class="com">/* どれでもなければ NoMethodError */</span>
 }</code></pre></figure>
-<p>名前でメソッドを探す処理はなく、整数の比較だけです。枝の中は直接の呼び出しなので、Cコンパイラが展開することもできます。</p>
-<h2 id="s4">枝を減らす：クラスの事実</h2>
-<p>同じ名前のメソッドを持つクラスが100個あれば、素朴には枝が100本になります。それを減らすのが<code>src/analyze_cls.c</code>です。各値が取りうるクラスの集合を、型推論より前に求めます。</p>
+<p>名前でメソッドを探す処理はなく、整数の比較だけです。分岐先では関数を直接呼び出すので、Cコンパイラが展開することもできます。</p>
+<h2 id="s4">分岐を減らす：クラスの事実</h2>
+<p>同じ名前のメソッドを持つクラスが100個あれば、単純に作ると分岐が100個になります。それを減らすのが<code>src/analyze_cls.c</code>です。各値が取りうるクラスの集合を、型推論より前に求めます。</p>
 <p>使っているのは、Steensgaard流の単一化です。代入や引数渡しで値が流れるところを、union-findで1つの組にまとめ、<code>Dog.new</code>のような生成があれば、その組に<code>Dog</code>を加えます。</p>
 <ul><li>流れの向きを区別しないので、結果は粗い代わりに高速です。</li><li>配列と要素も区別せず、同じ組に入れます。</li><li>見えないところを通った値は「すべてのクラス」とします。</li></ul>
 <p>必要なのは「入りうるクラスを<strong>漏らさない</strong>こと」です。余分に入るのは遅くなるだけですが、漏れると間違った動作になります。</p>

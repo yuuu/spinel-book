@@ -92,7 +92,7 @@ sp_int *_cellh_n = NULL;        <span class="com">/* 捕まえるときに作る
 _ensure2: { <span class="com">/* ensure */</span> }</code></pre></figure>
 <p>詳しい動きは<a href="20-exceptions-concurrency.html">第20章</a>で見ます。</p>
 <h2 id="s8">ビュー：同じノードを別の前提で書く</h2>
-<p><code>switch</code>の各枝では、同じ<code>a.speak</code>というノードを、「<code>a</code>は<code>Dog</code>だ」「<code>a</code>は<code>Cat</code>だ」と前提を変えて書き出します。このとき解析の結果を書き換えると、戻し忘れが起きます。</p>
+<p><code>switch</code>の分岐先ごとに、同じ<code>a.speak</code>というノードを、「<code>a</code>は<code>Dog</code>だ」「<code>a</code>は<code>Cat</code>だ」と前提を変えて書き出します。このとき解析の結果を書き換えると、戻し忘れが起きます。</p>
 <p>そこで<code>src/codegen_view.c</code>の<strong>ビュー</strong>を使います。<code>view_push</code>で一時的な前提を積み、書き終えたら<code>view_pop</code>で戻します。順序を間違えると、黙って誤ったCを出す代わりに、内部エラーで止まります。</p>
 <h2 id="s9">手を動かす</h2>
 <ol><li><a href="02-first-program.html">第2章</a>の宿題、<code>puts 1 + 2</code>のCを読む。</li><li><code>twice</code>に<code>&amp;blk</code>を付け、<code>blk</code>を配列にしまうとどう変わるか調べる。</li><li><code>while</code>と<code>until</code>のCを比べる。</li></ol>

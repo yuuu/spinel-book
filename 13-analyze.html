@@ -46,7 +46,7 @@
 <div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>procs</code></td><td>Procやラムダの扱いを決める</td></tr><tr><td><code>late_widen</code></td><td>混在や成長が見込まれる値を広い型に移す</td></tr><tr><td><code>nullable_returns</code></td><td><code>nil</code>を返しうる戻り値に印を付ける</td></tr><tr><td><code>storage</code></td><td>変数をスタックに置くか、ヒープに置くか決める</td></tr><tr><td><code>value_types</code></td><td>値として扱えるクラスを選ぶ（<a href="12-types-and-repr.html">第12章</a>）</td></tr></tbody></table></div>
 <p>ここまで来ると型は動きません。だから「インスタンス変数がすべて整数か」のような、最終的な型が必要な判断ができます。</p>
 <h2 id="s5">記録のフェーズ</h2>
-<div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>builtin_entries</code></td><td>組み込みメソッドの呼び出しに必要な情報を用意する</td></tr><tr><td><code>operand_order</code></td><td>引数を評価する順序を守るべき箇所を記録する</td></tr><tr><td><code>arm_facts</code></td><td>分岐して呼ぶときの、各枝の情報を残す</td></tr><tr><td><code>raise_facts</code></td><td>例外が起きえない範囲を求める</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>builtin_entries</code></td><td>組み込みメソッドの呼び出しに必要な情報を用意する</td></tr><tr><td><code>operand_order</code></td><td>引数を評価する順序を守るべき箇所を記録する</td></tr><tr><td><code>arm_facts</code></td><td>分岐して呼ぶときの、分岐先ごとの情報を残す</td></tr><tr><td><code>raise_facts</code></td><td>例外が起きえない範囲を求める</td></tr></tbody></table></div>
 <p><code>operand_order</code>が要るのは、Cでは関数の引数を評価する順序が決まっていないからです。Rubyは左から右と決まっているので、副作用がある引数は一時変数に出しておきます。</p>
 <h2 id="s6">時間の内訳</h2>
 <p><code>types.rb</code>（クラス1つ、メソッド3つ）の<code>--timing</code>から、大きいものを抜き出しました。</p>
