@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>型が決まるまで繰り返す（不動点） | Spinelのしくみ</title>
-<meta name="description" content="Spinelの心臓部です。型注釈のないRubyから、どうやって型を決めるのかを追います。">
+<meta name="description" content="Spinelの型推論の中心となる処理です。型注釈のないRubyから、どうやって型を決めるのかを追います。">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Spinelのしくみ">
 <meta property="og:title" content="型が決まるまで繰り返す（不動点） | Spinelのしくみ">
-<meta property="og:description" content="Spinelの心臓部です。型注釈のないRubyから、どうやって型を決めるのかを追います。">
+<meta property="og:description" content="Spinelの型推論の中心となる処理です。型注釈のないRubyから、どうやって型を決めるのかを追います。">
 <meta property="og:url" content="https://yuuu.github.io/spinel-book/14-fixpoint.html">
 <meta property="og:image" content="https://yuuu.github.io/spinel-book/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <div class="wrap">
 <nav class="side" aria-label="章の一覧"><div class="side-inner"><p class="side-title">章の一覧</p><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">検証と計測のツール</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html" aria-current=page>型が決まるまで繰り返す（不動点）</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを読み、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></div></nav>
 <main>
-<header class="chap"><p>第14章</p><h1>型が決まるまで繰り返す（不動点）</h1><p class="lead">Spinelの心臓部です。型注釈のないRubyから、どうやって型を決めるのかを追います。</p></header>
+<header class="chap"><p>第14章</p><h1>型が決まるまで繰り返す（不動点）</h1><p class="lead">Spinelの型推論の中心となる処理です。型注釈のないRubyから、どうやって型を決めるのかを追います。</p></header>
 <nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">なぜ繰り返すのか</a></li><li><a href="#s2">1周でしていること</a></li><li><a href="#s3">広がる一方のもの、狭められるもの</a></li><li><a href="#s4">楽観的にやり直す</a></li><li><a href="#s5">推論の出発点</a></li><li><a href="#s6">手を動かす</a></li></ul></nav>
 <h2 id="s1">なぜ繰り返すのか</h2>
 <figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> twice(x) = add(x, x)
