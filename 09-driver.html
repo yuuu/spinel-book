@@ -32,7 +32,7 @@
 <ol><li><code>diff</code>や<code>run</code>のようなサブコマンドなら、別のプログラムに渡す。</li><li>オプションを読み、<code>cc</code>の対象（整数の幅、OS）を調べる。</li><li><code>sp_parse_file</code>で構文木を作る（<code>src/main.c:2471</code>）。</li><li><code>codegen_program</code>で解析し、Cの文字列を得る（<code>src/main.c:2497</code>）。</li><li>Cを一時ファイルに書き、<code>cc</code>を起動してランタイムとリンクする。</li></ol>
 <p>外部プロセスになるのは最後の<code>cc</code>だけで、2から4は同じプロセスの中で進みます。</p>
 <h2 id="s2">ccに何を渡しているか</h2>
-<p><code>--print-build</code>は、コンパイルせずに材料だけを表示します。</p>
+<p><code>--print-build</code>を付けると、コンパイルはせずに、<code>cc</code>に渡すフラグ、インクルードパス、ソース、ランタイムライブラリの一覧を表示します。</p>
 <figure class="code text"><figcaption>spinel fib.rb --print-build（パスは短縮）</figcaption><pre tabindex="0"><code>cflag -ffp-contract=off
 cflag -falign-functions=64
 cflag -falign-loops=64
@@ -43,7 +43,7 @@ runtime …/lib/libspinel_rt.a
 lib -lm
 define -DSP_INT_OVERFLOW_MODE_RAISE</code></pre></figure>
 <ul><li><code>-ffp-contract=off</code>は、積和演算への融合を禁じます。浮動小数の結果をCRubyと揃えるためです。</li><li>整数あふれのモードは、Cのマクロで切り替わります。<code>sp_int_add</code>の中身がこれで変わります（<a href="16-codegen.html">第16章</a>）。</li><li>実際のリンクには<code>-Wl,--gc-sections</code>も付き、使わない関数がバイナリから落ちます。</li></ul>
-<p>自分のビルドシステムに組み込むなら、<code>-c</code>でCだけを作り、この材料を渡します。</p>
+<p>自分のビルドシステムに組み込む場合は、<code>-c</code>でCのソースだけを生成し、ここに表示されたフラグやライブラリを<code>cc</code>に渡します。</p>
 <h2 id="s3">大きなプログラムを速くビルドする</h2>
 <p>生成されるCは1つの大きなファイルです。これは最適化には有利ですが、<code>cc</code>には重くなります。そこで2つの逃げ道があります。</p>
 <p><strong>分割</strong>: 4MB以上のCは自動で分割され、並列にコンパイルされます。<code>--jobs=N</code>で数を指定できます。実装は<code>src/csplit.c</code>です。</p>
