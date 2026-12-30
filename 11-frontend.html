@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フロントエンド | Spinelのしくみ</title>
+<meta name="description" content="Rubyのテキストが、コンパイラの扱うノードの表になるまでです。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="">
+<header class="bar"><a href="index.html">Spinelのしくみ</a><span>第III部 コンパイラの内部（2026.12.22版）</span></header>
+<div class="wrap">
+<nav class="side" aria-label="章の一覧"><details open><summary>章の一覧</summary><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">調べる道具</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html" aria-current=page>フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html">型推論の不動点</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを歩き、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></details></nav>
+<main>
+<header class="chap"><p>第11章</p><h1>フロントエンド</h1><p class="lead">Rubyのテキストが、コンパイラの扱うノードの表になるまでです。</p></header>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">パースはprismに任せる</a></li><li><a href="#s2">NodeTableを見る</a></li><li><a href="#s3">requireの解決</a></li><li><a href="#s4">ロードの記録</a></li><li><a href="#s5">脱糖</a></li><li><a href="#s6">手を動かす</a></li></ul></nav>
+<h2 id="s1">パースはprismに任せる</h2>
+<p>構文解析は、CRubyと同じパーサ<code>prism</code>が行います。Spinelの中でprismに触るのは<code>src/spinel_parse.c</code>だけです。prismの木をたどり、Spinel独自の<code>NodeTable</code>に写します。</p>
+<p>写す理由は2つあります。prismは更新され続けるので、境界を1か所に絞りたいこと。もう1つは、解析の途中で木を書き換え、ノードを足していくため、自分で管理できる形が要ることです。</p>
+<h2 id="s2">NodeTableを見る</h2>
+<p><code>--dump-ast</code>で表をテキストにできます。<code>puts &quot;hi&quot;</code>の結果から、位置情報の行を省いたものです。</p>
+<figure class="code text"><pre tabindex="0"><code>ROOT 0
+N 0 ProgramNode
+R 0 statements 1
+N 1 StatementsNode
+A 1 body 2
+N 2 CallNode
+S 2 name puts
+R 2 receiver -1
+R 2 arguments 3
+R 2 block -1
+N 3 ArgumentsNode
+A 3 arguments 4
+N 4 StringNode
+S 4 content hi</code></pre></figure>
+<div class="tbl"><table><thead><tr><th>記号</th><th>意味</th></tr></thead><tbody><tr><td><code>N</code></td><td>ノードの番号と種類</td></tr><tr><td><code>S</code></td><td>文字列の属性</td></tr><tr><td><code>I</code></td><td>整数の属性（行、列など）</td></tr><tr><td><code>R</code></td><td>ほかのノードへの参照。<code>-1</code>は「なし」</td></tr><tr><td><code>A</code></td><td>ノードの並び</td></tr></tbody></table></div>
+<p>木がポインタではなく<strong>番号</strong>でつながっているのが要点です。「ノード4の型」「ノード2の呼び出し計画」のような情報を、番号を添字にした配列で横に持てます。</p>
+<p>コードからは<code>nt_ref(nt, id, &quot;receiver&quot;)</code>や<code>nt_str(nt, id, &quot;name&quot;)</code>のように読みます。この形はソースのいたるところに出てきます。</p>
+<h2 id="s3">requireの解決</h2>
+<p><code>require</code>は実行時ではなく、パースの時点で解決されます。見つけたファイルの中身も同じ表に加わります。どう読み込まれたかは<code>--dump-load-graph</code>で見られます。</p>
+<figure class="code text"><figcaption>パスは短縮</figcaption><pre tabindex="0"><code>load graph: 2 files, 1 sites
+file 0 inc_main.rb
+file 1 inc_lib.rb
+site 0:1 require_relative &quot;inc_lib&quot; -&gt; 1
+order 0:
+order 1: 0:0</code></pre></figure>
+<p>プログラム全体が1つの表に入るので、別ファイルのメソッドもインライン展開できます。</p>
+<h2 id="s4">ロードの記録</h2>
+<p>Rubyでは、クラスは<strong>実行することで</strong>できあがります。次のコードの2つの呼び出しは、答えが違います。</p>
+<figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> hello = <span class="str">&quot;1回目&quot;</span>
+<span class="kw">puts</span> hello
+<span class="kw">def</span> hello = <span class="str">&quot;2回目&quot;</span>
+<span class="kw">puts</span> hello</code></pre></figure>
+<p>表の番号だけでは「この呼び出しの時点でどの定義が有効か」は分かりません。そこでSpinelは、ロード時の実行順をたどった記録を持ちます。実装は<code>src/analyze_elab.c</code>、解説は<code>docs/internals/load-model.md</code>です。</p>
+<p>各文には「どの領域の何番目か」という点が付き、条件つきでしか動かない文には<code>may</code>、繰り返されうる文には<code>rep</code>の印が付きます。解析はこの記録に「この点で、このクラスのこのメソッドはどの版か」と尋ねます。</p>
+<h2 id="s5">脱糖</h2>
+<p>解析の前半では、扱う形を減らすために構文を書き換えます。これが脱糖（desugar）です。複雑な構文を、すでに扱える単純なノードの組に直しておけば、型推論とコード生成は少ない種類に対応するだけで済みます。</p>
+<p>ノードを後から足すため、「番号が大きいほどソースの後ろ」とは限りません。順序を知りたいときは、番号ではなくロードの記録に聞く。これは内部を触るときの重要な約束です。</p>
+<h2 id="s6">手を動かす</h2>
+<ol><li><code>x = 1 if y</code>を<code>--dump-ast</code>で見る。<code>if</code>の後置はどんなノードになるか。</li><li><code>--dump-load-graph</code>を、<code>json</code>を使うプログラムにかける。</li></ol>
+<nav class="pn" aria-label="前後の章"><a rel="prev" href="10-architecture.html"><small>前の章</small>全体像とソースツリー</a><a rel="next" href="12-types-and-repr.html"><small>次の章</small>型と表現</a></nav>
+</main>
+</div>
+<script>if(matchMedia('(max-width:960px)').matches)document.querySelector('.side details').open=false</script>
+</body>
+</html>

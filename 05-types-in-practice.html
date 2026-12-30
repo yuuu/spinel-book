@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>型を意識して書く | Spinelのしくみ</title>
+<meta name="description" content="Spinelでは、型を書かなくてもコンパイラが推論します。推論に協力する書き方を覚えると、速さが大きく変わります。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="">
+<header class="bar"><a href="index.html">Spinelのしくみ</a><span>第I部 使ってみる（2026.12.22版）</span></header>
+<div class="wrap">
+<nav class="side" aria-label="章の一覧"><details open><summary>章の一覧</summary><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html" aria-current=page>型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">調べる道具</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html">型推論の不動点</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを歩き、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></details></nav>
+<main>
+<header class="chap"><p>第5章</p><h1>型を意識して書く</h1><p class="lead">Spinelでは、型を書かなくてもコンパイラが推論します。推論に協力する書き方を覚えると、速さが大きく変わります。</p></header>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">推論された型を見る</a></li><li><a href="#s2">広がると何が起きるか</a></li><li><a href="#s3">遅くなる書き方、直し方</a></li><li><a href="#s4">型を書いて伝える</a></li><li><a href="#s5">手を動かす</a></li></ul></nav>
+<h2 id="s1">推論された型を見る</h2>
+<figure class="code ruby"><figcaption>add.rb</figcaption><pre tabindex="0"><code><span class="kw">def</span> add(a, b)
+  a + b
+<span class="kw">end</span>
+
+<span class="kw">puts</span> add(<span class="num">1</span>, <span class="num">2</span>)</code></pre></figure>
+<figure class="code text"><pre tabindex="0"><code>$ spinel add.rb --emit-rbs     # add.rbs ができる
+class Object
+  def add: (Integer, Integer) -&gt; Integer
+end</code></pre></figure>
+<p>呼び出しは<code>add(1, 2)</code>だけなので、引数は整数だと決まります。ここに<code>add(&quot;a&quot;, &quot;b&quot;)</code>を足すと、結果が変わります。</p>
+<figure class="code text"><pre tabindex="0"><code>def add: (untyped, untyped) -&gt; untyped # spinel: widened to untyped (slow path)</code></pre></figure>
+<p>型が合わず、「何でも入る型」に広がりました。これを<strong>widen（拡大）</strong>と呼びます。<code>--warn-widen</code>は、きっかけになった場所を教えてくれます。</p>
+<figure class="code text"><pre tabindex="0"><code>$ spinel add_poly.rb --warn-widen
+add_poly.rb:1:9: warning: parameter `a` of `add` widened to untyped (boxed poly slow path)
+note: passed `&quot;a&quot;` is String, where the slot was Integer (two kinds meet: untyped)</code></pre></figure>
+<h2 id="s2">広がると何が起きるか</h2>
+<p>型が決まった<code>add</code>と、広がった<code>add</code>のCを並べます。</p>
+<figure class="code c"><figcaption>型が決まった場合</figcaption><pre tabindex="0"><code><span class="kw">static</span> <span class="kw">inline</span> SP_ALWAYS_INLINE sp_int sp_add(sp_int lv_a, sp_int lv_b) {
+  <span class="kw">return</span> sp_int_add(lv_a, lv_b);
+}</code></pre></figure>
+<figure class="code c"><figcaption>広がった場合</figcaption><pre tabindex="0"><code><span class="kw">static</span> <span class="kw">inline</span> SP_ALWAYS_INLINE sp_RbVal sp_add(sp_RbVal lv_a, sp_RbVal lv_b) {
+    SP_GC_SAVE();
+    <span class="kw">struct</span> { sp_gc_frame_hdr h; <span class="kw">void</span> **p[<span class="num">2</span>]; } _gcf = {{<span class="num">0</span>, <span class="num">2</span>}}; SP_GC_ROOT_FRAME(_gcf);
+    _gcf.p[<span class="num">0</span>] = SP_GC_ENTRY_RBVAL(lv_a);
+    _gcf.p[<span class="num">1</span>] = SP_GC_ENTRY_RBVAL(lv_b);
+  <span class="com">/* 中略 */</span>
+  <span class="kw">return</span> sp_poly_add(lv_a, lv_b);
+}</code></pre></figure>
+<p>後者の<code>sp_RbVal</code>は、タグ付きの16バイトの箱です。演算のたびにタグを見て分岐し、GCにも登録が要ります。</p>
+<h2 id="s3">遅くなる書き方、直し方</h2>
+<p>配列に整数と小数を混ぜたループを、2,000万回まわしました。</p>
+<figure class="code ruby"><figcaption>混ざった配列</figcaption><pre tabindex="0"><code>b = [<span class="num">1</span>, <span class="num">2.5</span>, <span class="num">3</span>]
+s = <span class="num">0</span>
+<span class="com"># while i &lt; 20_000_000; s += b[i % 3]; i += 1; end</span></code></pre></figure>
+<figure class="code ruby"><figcaption>小数に揃えた配列</figcaption><pre tabindex="0"><code>b = [<span class="num">1.0</span>, <span class="num">2.5</span>, <span class="num">3.0</span>]
+s = <span class="num">0.0</span></code></pre></figure>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>経過時間</th></tr></thead><tbody><tr><td>整数と小数が混在</td><td>約110〜115ms</td></tr><tr><td>小数に統一</td><td>約15〜16ms</td></tr></tbody></table></div>
+<aside class="meas"><strong>実測</strong><p>答えはどちらも<code>43333332.5</code>です。リテラルを揃えただけで約7倍の差が付きました。</p></aside>
+<p>覚えておきたい指針は次のとおりです。</p>
+<ul><li>1つの変数、1つの引数には、1種類の値だけを入れる。</li><li>数値の初期値は、最終的な型で書く。小数の合計なら<code>0</code>ではなく<code>0.0</code>。</li><li>いろいろな型を受けるメソッドは、型ごとに分ける。</li><li><code>nil</code>との併用は、多くの場合問題ない。<code>Integer</code>や<code>String</code>、オブジェクトは「<code>nil</code>かもしれない」まま型を保てる。</li></ul>
+<p>最後の点を確かめます。次の<code>find</code>は、整数か<code>nil</code>を返します。</p>
+<figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> find(xs, n)
+  xs.each { |x| <span class="kw">return</span> x <span class="kw">if</span> x &gt; n }
+  <span class="kw">nil</span>
+<span class="kw">end</span></code></pre></figure>
+<p><code>--emit-rbs</code>の結果は<code>(Array[Integer], Integer) -&gt; Integer?</code>で、箱には入りません。</p>
+<h2 id="s4">型を書いて伝える</h2>
+<p>RBSのコメントを書くと、コンパイラがそれを手がかりにします。</p>
+<figure class="code ruby"><pre tabindex="0"><code><span class="com">#: (Integer, Integer) -&gt; Integer</span>
+<span class="kw">def</span> add(a, b)
+  a + b
+<span class="kw">end</span></code></pre></figure>
+<p>インスタンス変数は<code># @rbs @reading: Integer</code>のように書きます。宣言と食い違う代入は、コンパイル時に見つかります。</p>
+<figure class="code text"><pre tabindex="0"><code>spinel: rbs_bad.rb:9: inline RBS annotation contradicted: @reading is declared Integer at rbs_bad.rb:2 but this assigns String</code></pre></figure>
+<p>別ファイルのRBSは<code>--rbs DIR</code>で渡します。こちらは既定では助言扱いで、<code>--strict-rbs</code>を付けると矛盾を拒否します。</p>
+<h2 id="s5">手を動かす</h2>
+<ol><li>自分のスクリプトを<code>--warn-widen</code>付きでコンパイルする。</li><li>警告を1つ選び、原因になった呼び出しを直す。</li><li>直す前後の<code>-S</code>を比べ、<code>sp_RbVal</code>の数がどう変わったか数える。</li></ol>
+<nav class="pn" aria-label="前後の章"><a rel="prev" href="04-subset.html"><small>前の章</small>書けるRuby、書けないRuby</a><a rel="next" href="06-ffi.html"><small>次の章</small>Cとつなぐ</a></nav>
+</main>
+</div>
+<script>if(matchMedia('(max-width:960px)').matches)document.querySelector('.side details').open=false</script>
+</body>
+</html>

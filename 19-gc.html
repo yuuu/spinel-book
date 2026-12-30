@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ガベージコレクタ | Spinelのしくみ</title>
+<meta name="description" content="SpinelのGCは、正確で、オブジェクトを動かさない、世代別のマーク・アンド・スイープです。順にほどいていきます。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="">
+<header class="bar"><a href="index.html">Spinelのしくみ</a><span>第IV部 ランタイムの内部（2026.12.22版）</span></header>
+<div class="wrap">
+<nav class="side" aria-label="章の一覧"><details open><summary>章の一覧</summary><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">調べる道具</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html">型推論の不動点</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html" aria-current=page>ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを歩き、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></details></nav>
+<main>
+<header class="chap"><p>第19章</p><h1>ガベージコレクタ</h1><p class="lead">SpinelのGCは、正確で、オブジェクトを動かさない、世代別のマーク・アンド・スイープです。順にほどいていきます。</p></header>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">全体の性質</a></li><li><a href="#s2">ルートの登録</a></li><li><a href="#s3">確保：スラブ</a></li><li><a href="#s4">マーク</a></li><li><a href="#s5">世代別と書き込みバリア</a></li><li><a href="#s6">観察する</a></li><li><a href="#s7">文書と実装の食い違い</a></li><li><a href="#s8">手を動かす</a></li></ul></nav>
+<h2 id="s1">全体の性質</h2>
+<div class="tbl"><table><thead><tr><th>性質</th><th>意味</th></tr></thead><tbody><tr><td>正確（precise）</td><td>生きているポインタの場所をすべて登録する。推測でスタックを調べない</td></tr><tr><td>動かさない（non-moving）</td><td>アドレスが変わらない。Cに渡したポインタも有効なまま</td></tr><tr><td>世代別</td><td>若いオブジェクトだけを調べる軽い回収を挟む</td></tr></tbody></table></div>
+<p>CRubyは、Cのスタックを「ポインタかもしれない値」として保守的に調べます。Spinelは生成するCを自分で決められるので、場所を正確に登録できます。</p>
+<h2 id="s2">ルートの登録</h2>
+<figure class="code c"><figcaption>Counter#tally の冒頭</figcaption><pre tabindex="0"><code>SP_GC_SAVE();
+<span class="kw">struct</span> { sp_gc_frame_hdr h; sp_RbVal v[<span class="num">2</span>]; <span class="kw">void</span> **p[<span class="num">3</span>]; } _gcf = {{<span class="num">2</span>, <span class="num">3</span>}}; SP_GC_ROOT_FRAME(_gcf);
+sp_StrIntHash * lv_h = NULL;
+_gcf.p[<span class="num">0</span>] = SP_GC_ENTRY_PTR(lv_h);</code></pre></figure>
+<p><code>_gcf</code>は、この関数が持つポインタの一覧です。<code>v</code>は箱、<code>p</code>は変数の番地を並べます。<code>SP_GC_SAVE</code>は、GCCとclangの<code>cleanup</code>属性を使い、関数を抜けるときに自動で登録を外します。途中で<code>return</code>しても外し忘れません。</p>
+<p>整数しか使わない関数には、<code>_gcf</code>がありません。<a href="05-types-in-practice.html">第5章</a>の<code>add</code>で、型が決まった版が短かった理由のひとつです。</p>
+<h2 id="s3">確保：スラブ</h2>
+<p>小さなオブジェクトは、<code>malloc</code>を1つずつ呼ばず、大きな領域から切り出します（<code>lib/sp_slab.c</code>）。</p>
+<figure class="dia"><svg viewBox="0 0 760 210" role="img" aria-label="4MBのアリーナが16KBのチャンクに分かれ、チャンクは同じ大きさのスロットに分かれる。使用状況は別のビットマップで持つ">
+<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="currentColor"/></marker></defs>
+<text class="h" x="6" y="20">アリーナ 4MB</text>
+<g class="t"><rect class="t" x="6" y="32" width="70" height="40"/><rect class="b" x="80" y="32" width="70" height="40"/><rect class="t" x="154" y="32" width="70" height="40"/><rect class="t" x="228" y="32" width="70" height="40"/></g><text x="310" y="57">…</text>
+<text class="h" x="6" y="112">チャンク 16KB（例：64バイト用）</text>
+<g><rect class="b" x="6" y="124" width="56" height="36"/><rect class="b" x="66" y="124" width="56" height="36"/><rect class="g" x="126" y="124" width="56" height="36"/><rect class="b" x="186" y="124" width="56" height="36"/><rect class="g" x="246" y="124" width="56" height="36"/></g><text x="312" y="147">…</text>
+<path class="a" marker-end="url(#ar)" d="M115 72v26"/>
+<text class="h" x="420" y="112">ビットマップ</text>
+<text x="420" y="140">使用中　1 1 0 1 0 …</text><text x="420" y="162">マーク　1 0 0 1 0 …</text>
+<text class="m" x="420" y="190">2番目は使用中だが印がない → 回収できる</text>
+<path class="a" marker-end="url(#ar)" d="M334 143h76"/>
+</svg><figcaption>スラブの構造。ビットマップは若い世代、古い世代などに分かれていますが、図では単純にしています。</figcaption></figure>
+<ul><li>大きさは27段階で、32バイトから2,048バイトまで。</li><li>それより大きいものは<code>malloc</code>を使う。</li><li>オブジェクトの前には48バイトのヘッダが付く。</li></ul>
+<p>確保の速い経路は、ポインタを1つ進めるだけです。</p>
+<figure class="code c"><figcaption>lib/sp_slab.c の sp_gc_alloc より</figcaption><pre tabindex="0"><code><span class="kw">char</span> *p = wk-&gt;rnext[<span class="num">0</span>][cls];
+<span class="kw">if</span> (SP_EXPECT(p == wk-&gt;rend[<span class="num">0</span>][cls], <span class="num">0</span>)) <span class="kw">return</span> sp_gc_alloc_full(sz, fin, scn);
+wk-&gt;rnext[<span class="num">0</span>][cls] = p + csize;</code></pre></figure>
+<p>使用状況をビットで持つので、回収は64個分をまとめて計算できます。死んだオブジェクトのメモリに触らずに済むのも利点です。</p>
+<h2 id="s4">マーク</h2>
+<p>登録されたルートから、<code>_gc_scan</code>関数（<a href="16-codegen.html">第16章</a>）を使ってたどり、届いたものに印を付けます。印は「済み」という1ビットではなく、<strong>回収の番号</strong>です。番号を1つ進めるだけで、前回の印がすべて無効になり、消して回る必要がありません。</p>
+<h2 id="s5">世代別と書き込みバリア</h2>
+<p>多くのオブジェクトはすぐに死にます。そこで、普段は若いものだけを調べ、ときどき全体を調べます。全体の回収は8回に1回が基準で、状況に応じて1〜128の範囲で変わります。</p>
+<p>困るのは、古いオブジェクトが若いオブジェクトを指すときです。古いほうを調べないと、若いほうを見落とします。そこで、ポインタを書き込むたびに記録します。</p>
+<figure class="code c"><figcaption>initialize の中の @names = names</figcaption><pre tabindex="0"><code>{ __typeof__(self) _wb1 = self; _wb1-&gt;iv_names = lv_names; sp_gc_wb((<span class="kw">void</span> *)_wb1); }</code></pre></figure>
+<p><code>sp_gc_wb</code>が書き込みバリアです。コード生成の最後に<code>gc_wb_insert</code>が、必要な書き込みを探して挿入します。整数の代入には付きません。</p>
+<h2 id="s6">観察する</h2>
+<p>木を20回作っては捨てるプログラムの<code>GC.stat</code>です。</p>
+<figure class="code text"><pre tabindex="0"><code>{&quot;bytes&quot; =&gt; 8005432, &quot;heap_live_slots&quot; =&gt; 111179, &quot;old_bytes&quot; =&gt; 5140944,
+ &quot;threshold&quot; =&gt; 13145904, &quot;cycle&quot; =&gt; 16, &quot;full_runs&quot; =&gt; 5,
+ &quot;remembered&quot; =&gt; 0, &quot;remembered_peak&quot; =&gt; 0}</code></pre></figure>
+<p>16回の回収のうち、全体を調べたのは5回でした。</p>
+<div class="tbl"><table><thead><tr><th>変数</th><th>はたらき</th></tr></thead><tbody><tr><td><code>SPINEL_GC_PHASES=1</code></td><td>回収の時間の内訳を出す</td></tr><tr><td><code>SPINEL_GC_MINOR=0</code></td><td>若い世代だけのマークをやめる</td></tr><tr><td><code>SPINEL_GC_STRESS=2</code></td><td>確保のたびに回収し、死んだ領域を<code>0xdb</code>で塗る</td></tr><tr><td><code>SPINEL_GC_VERIFY=1</code></td><td>印を付ける相手が正しいか検査する</td></tr><tr><td><code>SPINEL_MAX_HEAP_MB</code></td><td>メモリの上限（Linuxのみ）</td></tr></tbody></table></div>
+<p><code>SPINEL_GC_STRESS=2</code>は、登録漏れを見つける強力な手段です。登録漏れがあっても普段は偶然動いてしまうので、わざと最悪の条件を作ります。</p>
+<h2 id="s7">文書と実装の食い違い</h2>
+<p><code>docs/internals/gc.md</code>は良い解説ですが、いくつか古い記述があります。確かめた範囲で挙げます。</p>
+<div class="tbl"><table><thead><tr><th>文書の記述</th><th>現在の実装</th></tr></thead><tbody><tr><td>世代別のマークは既定で無効</td><td>既定で有効（<code>lib/sp_gc.c</code>、<code>docs/thread.md</code>にも2026年9月12日から有効とある）</td></tr><tr><td>ルートが65,536を超えると黙って落ちる</td><td>あふれた分は別の領域に伸ばす（<code>lib/sp_gc.c:26</code>付近）</td></tr></tbody></table></div>
+<p>また、<code>docs/thread.md</code>によると、Threadを使うビルドではマークを複数のワーカーで並列に行い、掃除もプログラムと並行して進めます。<code>SPINEL_GC_PAR_MARK=0</code>と<code>SPINEL_GC_CONC=0</code>で、それぞれ止められます。</p>
+<h2 id="s8">手を動かす</h2>
+<ol><li>自分のプログラムで<code>GC.stat</code>を最初と最後に表示する。</li><li><code>SPINEL_GC_MINOR</code>を0と1で切り替え、時間を比べる。</li><li>小さなプログラムを<code>SPINEL_GC_STRESS=2</code>で動かす。</li></ol>
+<nav class="pn" aria-label="前後の章"><a rel="prev" href="18-runtime-data.html"><small>前の章</small>文字列・配列・ハッシュ・正規表現</a><a rel="next" href="20-exceptions-concurrency.html"><small>次の章</small>例外・Fiber・Thread</a></nav>
+</main>
+</div>
+<script>if(matchMedia('(max-width:960px)').matches)document.querySelector('.side details').open=false</script>
+</body>
+</html>

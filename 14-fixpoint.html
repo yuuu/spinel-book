@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>型推論の不動点 | Spinelのしくみ</title>
+<meta name="description" content="Spinelの心臓部です。型注釈のないRubyから、どうやって型を決めるのかを追います。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="">
+<header class="bar"><a href="index.html">Spinelのしくみ</a><span>第III部 コンパイラの内部（2026.12.22版）</span></header>
+<div class="wrap">
+<nav class="side" aria-label="章の一覧"><details open><summary>章の一覧</summary><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">調べる道具</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html" aria-current=page>型推論の不動点</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを歩き、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></details></nav>
+<main>
+<header class="chap"><p>第14章</p><h1>型推論の不動点</h1><p class="lead">Spinelの心臓部です。型注釈のないRubyから、どうやって型を決めるのかを追います。</p></header>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">なぜ繰り返すのか</a></li><li><a href="#s2">1周でしていること</a></li><li><a href="#s3">広がる一方のもの、狭められるもの</a></li><li><a href="#s4">楽観的にやり直す</a></li><li><a href="#s5">最初の種</a></li><li><a href="#s6">手を動かす</a></li></ul></nav>
+<h2 id="s1">なぜ繰り返すのか</h2>
+<figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> twice(x) = add(x, x)
+<span class="kw">def</span> add(a, b) = a + b
+<span class="kw">puts</span> twice(<span class="num">3</span>)</code></pre></figure>
+<p><code>twice</code>の戻り値は<code>add</code>の戻り値で決まり、<code>add</code>の引数は<code>twice</code>の引数で決まり、それは最後の行で決まります。1回なめただけでは決まりません。再帰があると、依存は輪になります。</p>
+<p>そこで、全部を「まだ不明」から始め、分かったことを広げる処理を、<strong>何も変わらなくなるまで</strong>繰り返します。この止まった状態を不動点と呼びます。</p>
+<div class="tbl"><table><thead><tr><th>周</th><th><code>twice</code>の<code>x</code></th><th><code>add</code>の<code>a</code>、<code>b</code></th><th><code>add</code>の戻り値</th><th><code>twice</code>の戻り値</th></tr></thead><tbody><tr><td>開始</td><td>不明</td><td>不明</td><td>不明</td><td>不明</td></tr><tr><td>1</td><td>Integer</td><td>不明</td><td>不明</td><td>不明</td></tr><tr><td>2</td><td>Integer</td><td>Integer</td><td>Integer</td><td>不明</td></tr><tr><td>3</td><td>Integer</td><td>Integer</td><td>Integer</td><td>Integer</td></tr><tr><td>4</td><td>変化なし</td><td>変化なし</td><td>変化なし</td><td>変化なし</td></tr></tbody></table></div>
+<p>この表は考え方を示すための模式図です。実際には1周の中で多くのパスが続けて走るので、周回数はこのとおりにはなりません。手元でこのプログラムをコンパイルすると、3周で終わりました。</p>
+<h2 id="s2">1周でしていること</h2>
+<p>中心は<code>an_fixpoint_pf_rounds</code>（<code>src/analyze.c:54166</code>）です。1周の中で、おおむね次のような更新を順に行います。</p>
+<ul><li>代入から、変数とインスタンス変数の型を求める（<code>infer_write_types</code>）。</li><li>呼び出しの実引数から、仮引数の型を求める。</li><li>本体と<code>return</code>から、戻り値の型を求める。</li><li><code>yield</code>から、ブロック引数の型を求める。</li></ul>
+<p>各パスは「変化があったか」を返し、1つでも変化があれば次の周に進みます。</p>
+<p>周回数は環境変数で見られます。</p>
+<figure class="code text"><pre tabindex="0"><code>$ SP_FIXPOINT_LOG=1 spinel types.rb
+[fp] rounds=5</code></pre></figure>
+<p>上限は128周です。テスト群はおおむね2〜11周で収束します。上限で止まると、たまたま止まった瞬間の型が採用されるため、文書でも不具合として扱われています。</p>
+<h2 id="s3">広がる一方のもの、狭められるもの</h2>
+<p>単純な不動点なら、型は広がる一方で、必ず止まります。Spinelは少し違います。</p>
+<ul><li><strong>仮引数</strong>は、広がる一方です。一度<code>poly</code>になると、次の周で戻りません。</li><li><strong>ローカル変数</strong>は、周の初めに「不明」へ戻し、その周の情報で求め直します。1周目に粗い情報で広がった型を、後で狭められます。</li></ul>
+<p>求め直すと精度は上がりますが、必ず止まるという保証が崩れます。<code>docs/internals/fixpoint-convergence.md</code>には、そこから得た規則がまとめられています。</p>
+<ul><li>自分の出力に対してもう一度走らせても、何も変わらないこと。</li><li>求め直せなかったものを、勝手に捨てないこと。</li></ul>
+<h2 id="s4">楽観的にやり直す</h2>
+<p>悲観的に広げたものの中には、最終的な型が揃ってから見直せば、広げる必要のなかったものがあります。そこで不動点のあとに、<code>poly</code>になった場所を楽観的に求め直す段があります（<code>--timing</code>の<code>analysis_renarrow</code>）。</p>
+<p>また、メソッドの型ごとの複製も作ります（<code>make_type_clones</code>）。呼び出し元によって型が違うメソッドを、型の数だけ用意する仕組みです。</p>
+<p>それでも限界はあります。<a href="05-types-in-practice.html">第5章</a>で見たように、<code>add(1, 2)</code>と<code>add(&quot;a&quot;, &quot;b&quot;)</code>は、手元の版では複製されずに<code>untyped</code>になりました。複製には条件があるので、結果は<code>--emit-rbs</code>で確かめるのが確実です。</p>
+<h2 id="s5">最初の種</h2>
+<div class="tbl"><table><thead><tr><th>種</th><th>例</th></tr></thead><tbody><tr><td>リテラル</td><td><code>1</code>は<code>TY_INT</code>、<code>[1, 2]</code>は<code>TY_INT_ARRAY</code></td></tr><tr><td>組み込みメソッドの戻り値</td><td><code>&quot;a&quot;.length</code>は<code>TY_INT</code>（<a href="15-calls.html">第15章</a>の表から）</td></tr><tr><td><code>Klass.new</code></td><td>そのクラスの型</td></tr><tr><td>RBSの注釈</td><td><code>#: (Integer) -&gt; String</code></td></tr></tbody></table></div>
+<p>一度も呼ばれないメソッドの引数には種がありません。プログラム全体を見る方式では、「呼び出しがあること」が型の情報源になるわけです。</p>
+<h2 id="s6">手を動かす</h2>
+<ol><li>上の<code>twice</code>を<code>--emit-rbs</code>で確かめ、<code>puts twice(&quot;a&quot;)</code>を足して比べる。</li><li><code>SP_FIXPOINT_LOG=1</code>で、手元のプログラムの周回数を調べる。</li><li><code>src/types.c</code>の<code>ty_unify</code>を全部読む。コメントに、規則ごとの理由が書かれている。</li></ol>
+<nav class="pn" aria-label="前後の章"><a rel="prev" href="13-analyze.html"><small>前の章</small>解析の流れ</a><a rel="next" href="15-calls.html"><small>次の章</small>呼び出しを解決する</a></nav>
+</main>
+</div>
+<script>if(matchMedia('(max-width:960px)').matches)document.querySelector('.side details').open=false</script>
+</body>
+</html>

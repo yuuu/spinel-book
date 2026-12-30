@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最初のプログラム | Spinelのしくみ</title>
+<meta name="description" content="コンパイルし、実行し、生成されたCを眺めるところまでを一気に進めます。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="">
+<header class="bar"><a href="index.html">Spinelのしくみ</a><span>第I部 使ってみる（2026.12.22版）</span></header>
+<div class="wrap">
+<nav class="side" aria-label="章の一覧"><details open><summary>章の一覧</summary><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html" aria-current=page>最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">調べる道具</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html">型推論の不動点</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを歩き、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></details></nav>
+<main>
+<header class="chap"><p>第2章</p><h1>最初のプログラム</h1><p class="lead">コンパイルし、実行し、生成されたCを眺めるところまでを一気に進めます。</p></header>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">準備</a></li><li><a href="#s2">コンパイルして動かす</a></li><li><a href="#s3">できたものを調べる</a></li><li><a href="#s4">生成されたCを読む</a></li><li><a href="#s5">よく使うオプション</a></li><li><a href="#s6">手を動かす</a></li></ul></nav>
+<h2 id="s1">準備</h2>
+<p><code>spinel</code>コマンドがパスにあるか確かめます。まだなければ<a href="08-building-spinel.html">第8章</a>の手順でビルドしてください。リポジトリの直下にいるなら<code>bin/spinel</code>でも構いません。</p>
+<figure class="code sh"><pre tabindex="0"><code>spinel --version</code></pre></figure>
+<h2 id="s2">コンパイルして動かす</h2>
+<figure class="code ruby"><figcaption>hi.rb</figcaption><pre tabindex="0"><code><span class="kw">puts</span> <span class="str">&quot;hi&quot;</span></code></pre></figure>
+<figure class="code sh"><pre tabindex="0"><code>spinel hi.rb        <span class="com"># ./hi ができる</span>
+./hi</code></pre></figure>
+<p>出力先を変えるには<code>-o</code>を使います。コンパイルしてすぐ実行するなら<code>-E</code>が便利で、残りの引数はプログラムの<code>ARGV</code>になります。</p>
+<figure class="code ruby"><figcaption>greet.rb</figcaption><pre tabindex="0"><code>name = ARGV[<span class="num">0</span>] || <span class="str">&quot;world&quot;</span>
+<span class="kw">puts</span> <span class="str">&quot;Hello, #{name}!&quot;</span></code></pre></figure>
+<figure class="code text"><pre tabindex="0"><code>$ spinel -E greet.rb Matz
+Hello, Matz!
+$ spinel -e &#x27;puts 42&#x27; -E
+42</code></pre></figure>
+<h2 id="s3">できたものを調べる</h2>
+<div class="tbl"><table><thead><tr><th>プログラム</th><th>バイナリの大きさ</th><th>生成されたC</th></tr></thead><tbody><tr><td><code>hi.rb</code></td><td>191,888バイト</td><td>25行</td></tr><tr><td><code>fib.rb</code></td><td>158,544バイト</td><td>61行</td></tr><tr><td><code>types.rb</code>（クラスとハッシュ）</td><td>438,752バイト</td><td>472行</td></tr><tr><td><code>threads.rb</code>（Thread）</td><td>819,328バイト</td><td>測定なし</td></tr></tbody></table></div>
+<p><code>ldd</code>で見ると、<code>hi</code>が必要とする共有ライブラリは<code>libm</code>と<code>libc</code>だけでした。必要なランタイムだけがリンクされるので、使う機能によって大きさが変わります。</p>
+<h2 id="s4">生成されたCを読む</h2>
+<p><code>-S</code>はCを標準出力に出します。<code>--no-line-map</code>を付けると、デバッガ用の<code>#line</code>が消えて読みやすくなります。</p>
+<figure class="code sh"><pre tabindex="0"><code>spinel -S --no-line-map hi.rb</code></pre></figure>
+<figure class="code c"><figcaption>生成されたCの中心部（文字列リテラルの定義は省略）</figcaption><pre tabindex="0"><code><span class="kw">void</span> _sp_main_body(<span class="kw">void</span>){
+    SP_GC_SAVE();
+    sp_sig_install_defaults();
+
+  { <span class="kw">const</span> <span class="kw">char</span> *_ps = ((<span class="kw">char</span> *)_fzl_683af69a.d); sp_puts_str_line(_ps); }
+  _sp_main_rc = <span class="num">0</span>;
+  sp_fin_run_exit();
+}</code></pre></figure>
+<p><code>puts &quot;hi&quot;</code>は、メソッド探索を経ずに<code>sp_puts_str_line</code>という関数を1回呼ぶだけになりました。引数が文字列だとコンパイル時に分かっているからです。</p>
+<h2 id="s5">よく使うオプション</h2>
+<div class="tbl"><table><thead><tr><th>オプション</th><th>はたらき</th></tr></thead><tbody><tr><td><code>-o FILE</code></td><td>出力ファイル名</td></tr><tr><td><code>-E</code></td><td>コンパイルして実行する</td></tr><tr><td><code>-e &#x27;CODE&#x27;</code></td><td>コマンドラインに書いたコードをコンパイルする</td></tr><tr><td><code>-S</code> / <code>-c</code></td><td>Cを標準出力へ / Cファイルだけ作る</td></tr><tr><td><code>-O LEVEL</code></td><td>Cコンパイラの最適化レベル（既定は2）</td></tr><tr><td><code>--debug</code></td><td><code>.rb</code>の行を<code>gdb</code>や<code>lldb</code>で追えるビルド</td></tr><tr><td><code>--profile</code></td><td><code>perf</code>で測るためのビルド</td></tr><tr><td><code>--emit-rbs</code></td><td>推論した型をRBSで書き出す</td></tr><tr><td><code>--warn-widen</code></td><td>型が広がって遅くなる箇所を警告する</td></tr></tbody></table></div>
+<p>全部は<code>spinel --help</code>で見られます。</p>
+<aside class="note"><strong>補足</strong><p><code>spinel run</code>と<code>spinel irb</code>はコンパイラではなくインタプリタ（fluxpinel）を使います。<code>make fluxpinel</code>で別にビルドしないと「cannot run …/bin/fluxpinel」で止まります。</p></aside>
+<h2 id="s6">手を動かす</h2>
+<ol><li><code>greet.rb</code>をコンパイルし、引数ありとなしで動かす。</li><li><code>-S --no-line-map</code>の結果から、<code>ARGV[0] || &quot;world&quot;</code>に当たる行を探す。</li><li><code>puts 1 + 2</code>のCを見る。足し算がどう書かれているか確かめる。答えは<a href="16-codegen.html">第16章</a>にあります。</li></ol>
+<nav class="pn" aria-label="前後の章"><a rel="prev" href="01-what-is-spinel.html"><small>前の章</small>Spinelとは何か</a><a rel="next" href="03-spin.html"><small>次の章</small>spinでプロジェクトを作る</a></nav>
+</main>
+</div>
+<script>if(matchMedia('(max-width:960px)').matches)document.querySelector('.side details').open=false</script>
+</body>
+</html>

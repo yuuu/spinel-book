@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cを生成する | Spinelのしくみ</title>
+<meta name="description" content="決まった型と表現をもとに、Cの文字列を組み立てます。Rubyの各要素がどんなCになるか、対応を見ていきます。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="">
+<header class="bar"><a href="index.html">Spinelのしくみ</a><span>第III部 コンパイラの内部（2026.12.22版）</span></header>
+<div class="wrap">
+<nav class="side" aria-label="章の一覧"><details open><summary>章の一覧</summary><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">調べる道具</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html">Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html">型推論の不動点</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html" aria-current=page>Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを歩き、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></details></nav>
+<main>
+<header class="chap"><p>第16章</p><h1>Cを生成する</h1><p class="lead">決まった型と表現をもとに、Cの文字列を組み立てます。Rubyの各要素がどんなCになるか、対応を見ていきます。</p></header>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">組み立ての順序</a></li><li><a href="#s2">名前の規則</a></li><li><a href="#s3">足し算</a></li><li><a href="#s4">クラス</a></li><li><a href="#s5">ブロック</a></li><li><a href="#s6">クロージャ</a></li><li><a href="#s7">例外処理</a></li><li><a href="#s8">ビュー：同じノードを別の前提で書く</a></li><li><a href="#s9">手を動かす</a></li></ul></nav>
+<h2 id="s1">組み立ての順序</h2>
+<p><code>codegen_program</code>（<code>src/codegen.c:32969</code>）は、解析のあと、次の順にCを書きます。</p>
+<ol><li>マクロの定義とヘッダの取り込み</li><li>構造体と関数の宣言</li><li>コンストラクタ</li><li>メソッド</li><li>動的な呼び出しのための分岐関数</li><li><code>main</code></li><li>全体を連結し、書き込みバリアを挿入する（<code>gc_wb_insert</code>）</li></ol>
+<p>本体は別のバッファに書かれます。メソッドの本体を書いている途中でラムダに出会うと、そのラムダの関数を<strong>先に</strong>宣言する必要があるためです。最後に正しい順でつなぎます。</p>
+<h2 id="s2">名前の規則</h2>
+<div class="tbl"><table><thead><tr><th>Ruby</th><th>C</th></tr></thead><tbody><tr><td><code>def add</code></td><td><code>sp_add</code></td></tr><tr><td><code>Counter#tally</code></td><td><code>sp_Counter_tally</code></td></tr><tr><td><code>Counter.new</code></td><td><code>sp_Counter_new</code></td></tr><tr><td>ローカル変数<code>n</code></td><td><code>lv_n</code></td></tr><tr><td>インスタンス変数<code>@count</code></td><td><code>iv_count</code></td></tr><tr><td>一時変数</td><td><code>_t1</code>、<code>_t2</code>、…</td></tr></tbody></table></div>
+<p>これだけ覚えれば、生成されたCから元のRubyをたどれます。</p>
+<h2 id="s3">足し算</h2>
+<p><code>a + b</code>は、整数同士なら<code>sp_int_add(lv_a, lv_b)</code>です。これは関数ではなく、<code>--int-overflow</code>で中身が変わるマクロです。</p>
+<ul><li><code>raise</code>: あふれを検査し、起きたら<code>RangeError</code>。</li><li><code>wrap</code>: 検査せず、折り返す。</li></ul>
+<p>生成側は同じ文字列を書くだけで、モードの違いはランタイムのヘッダに閉じています。</p>
+<h2 id="s4">クラス</h2>
+<figure class="code c"><figcaption>Counterクラスの構造体</figcaption><pre tabindex="0"><code><span class="kw">struct</span> sp_Counter_s {
+  sp_int cls_id;
+  sp_StrArray * iv_names;
+  sp_int iv_count;
+} SP_MAY_ALIAS;</code></pre></figure>
+<p>インスタンス変数は構造体のメンバになります。<code>@count</code>を読む処理は、決まった位置のメモリを1回読むだけです。</p>
+<p>GCのために、「このオブジェクトが指す先」をたどる関数もクラスごとに生成されます。整数の<code>iv_count</code>は、たどる必要がないので出てきません。</p>
+<figure class="code c"><pre tabindex="0"><code><span class="kw">static</span> <span class="kw">void</span> sp_Counter__gc_scan(<span class="kw">void</span> *p) {
+  sp_Counter *o = (sp_Counter *)p;
+  <span class="kw">if</span> (o-&gt;iv_names) sp_gc_mark((<span class="kw">void</span> *)o-&gt;iv_names);
+}</code></pre></figure>
+<h2 id="s5">ブロック</h2>
+<figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> twice
+  <span class="kw">yield</span> <span class="num">1</span>
+  <span class="kw">yield</span> <span class="num">2</span>
+<span class="kw">end</span>
+
+sum = <span class="num">0</span>
+twice { |x| sum += x }</code></pre></figure>
+<figure class="code c"><figcaption>twiceの呼び出しは、その場に展開される</figcaption><pre tabindex="0"><code>lv_sum = <span class="num">0LL</span>;
+{
+  lv_B1_5_x = <span class="num">1LL</span>;
+  lv_sum = (sp_int_add(lv_sum, lv_B1_5_x));
+  lv_B1_5_x = <span class="num">2LL</span>;
+  lv_sum = (sp_int_add(lv_sum, lv_B1_5_x));
+}</code></pre></figure>
+<p>関数呼び出しも、ブロックのオブジェクトもありません。<code>sum</code>を共有するための仕掛けも不要です。<code>[10, 20].each { … }</code>も同じ考えで、ただの<code>for</code>ループになります。</p>
+<h2 id="s6">クロージャ</h2>
+<p>ブロックが外へ持ち出されると、展開では済みません。</p>
+<figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> counter
+  n = <span class="num">0</span>
+  -&gt; { n += <span class="num">1</span> }
+<span class="kw">end</span></code></pre></figure>
+<p><code>counter</code>が終わっても<code>n</code>は生き続ける必要があるので、ヒープに移します。</p>
+<figure class="code c"><figcaption>主要な行の抜粋</figcaption><pre tabindex="0"><code><span class="kw">typedef</span> <span class="kw">struct</span> { sp_int *c_n; } _proc_cap_counter_1;
+
+sp_int _cellv_n = <span class="num">0</span>;            <span class="com">/* 最初はスタック */</span>
+sp_int *_cellh_n = NULL;        <span class="com">/* 捕まえるときに作る */</span>
+<span class="kw">if</span> (!_cellh_n) {
+  _cell_n = _cellh_n = (sp_int *)sp_gc_alloc(<span class="kw">sizeof</span>(sp_int), NULL, NULL);
+  *_cell_n = _cellv_n;
+}</code></pre></figure>
+<p><code>n</code>の置き場所は、ラムダを作る瞬間に初めてヒープへ移ります。ラムダが作られない経路では、確保の費用がかかりません。</p>
+<h2 id="s7">例外処理</h2>
+<p><code>begin</code>と<code>rescue</code>は、Cの<code>setjmp</code>になります。</p>
+<figure class="code c"><figcaption>骨組み</figcaption><pre tabindex="0"><code><span class="kw">if</span> (setjmp(sp_exc_stack[sp_exc_top-<span class="num">1</span>]) == <span class="num">0</span>) {
+  <span class="com">/* begin の本体 */</span>
+} <span class="kw">else</span> {
+  <span class="kw">if</span> (sp_exc_cls_matches(_rcls_5, <span class="str">&quot;ArgumentError&quot;</span>)) { <span class="com">/* rescue */</span> }
+}
+_ensure2: { <span class="com">/* ensure */</span> }</code></pre></figure>
+<p>詳しい動きは<a href="20-exceptions-concurrency.html">第20章</a>で見ます。</p>
+<h2 id="s8">ビュー：同じノードを別の前提で書く</h2>
+<p><code>switch</code>の各枝では、同じ<code>a.speak</code>というノードを、「<code>a</code>は<code>Dog</code>だ」「<code>a</code>は<code>Cat</code>だ」と前提を変えて書き出します。このとき解析の結果を書き換えると、戻し忘れが起きます。</p>
+<p>そこで<code>src/codegen_view.c</code>の<strong>ビュー</strong>を使います。<code>view_push</code>で一時的な前提を積み、書き終えたら<code>view_pop</code>で戻します。順序を間違えると、黙って誤ったCを出す代わりに、内部エラーで止まります。</p>
+<h2 id="s9">手を動かす</h2>
+<ol><li><a href="02-first-program.html">第2章</a>の宿題、<code>puts 1 + 2</code>のCを読む。</li><li><code>twice</code>に<code>&amp;blk</code>を付け、<code>blk</code>を配列にしまうとどう変わるか調べる。</li><li><code>while</code>と<code>until</code>のCを比べる。</li></ol>
+<nav class="pn" aria-label="前後の章"><a rel="prev" href="15-calls.html"><small>前の章</small>呼び出しを解決する</a><a rel="next" href="17-optimization.html"><small>次の章</small>最適化</a></nav>
+</main>
+</div>
+<script>if(matchMedia('(max-width:960px)').matches)document.querySelector('.side details').open=false</script>
+</body>
+</html>

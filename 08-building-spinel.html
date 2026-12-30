@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spinelをビルドする | Spinelのしくみ</title>
+<meta name="description" content="Spinel自身をソースからビルドします。手順は短いので、何が作られるかも合わせて見ておきます。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="">
+<header class="bar"><a href="index.html">Spinelのしくみ</a><span>第II部 ビルドする（2026.12.22版）</span></header>
+<div class="wrap">
+<nav class="side" aria-label="章の一覧"><details open><summary>章の一覧</summary><p>第I部 使ってみる</p><ol><li value="1"><a href="01-what-is-spinel.html">Spinelとは何か</a></li><li value="2"><a href="02-first-program.html">最初のプログラム</a></li><li value="3"><a href="03-spin.html">spinでプロジェクトを作る</a></li><li value="4"><a href="04-subset.html">書けるRuby、書けないRuby</a></li><li value="5"><a href="05-types-in-practice.html">型を意識して書く</a></li><li value="6"><a href="06-ffi.html">Cとつなぐ</a></li><li value="7"><a href="07-tools.html">調べる道具</a></li></ol><p>第II部 ビルドする</p><ol><li value="8"><a href="08-building-spinel.html" aria-current=page>Spinelをビルドする</a></li><li value="9"><a href="09-driver.html">Rubyがバイナリになるまで</a></li></ol><p>第III部 コンパイラの内部</p><ol><li value="10"><a href="10-architecture.html">全体像とソースツリー</a></li><li value="11"><a href="11-frontend.html">フロントエンド</a></li><li value="12"><a href="12-types-and-repr.html">型と表現</a></li><li value="13"><a href="13-analyze.html">解析の流れ</a></li><li value="14"><a href="14-fixpoint.html">型推論の不動点</a></li><li value="15"><a href="15-calls.html">呼び出しを解決する</a></li><li value="16"><a href="16-codegen.html">Cを生成する</a></li><li value="17"><a href="17-optimization.html">最適化</a></li></ol><p>第IV部 ランタイムの内部</p><ol><li value="18"><a href="18-runtime-data.html">文字列・配列・ハッシュ・正規表現</a></li><li value="19"><a href="19-gc.html">ガベージコレクタ</a></li><li value="20"><a href="20-exceptions-concurrency.html">例外・Fiber・Thread</a></li></ol><p>第V部 その先へ</p><ol><li value="21"><a href="21-contributing.html">ソースを歩き、手を入れる</a></li><li value="22"><a href="22-appendix.html">付録：用語・環境変数・早見表</a></li></ol></details></nav>
+<main>
+<header class="chap"><p>第8章</p><h1>Spinelをビルドする</h1><p class="lead">Spinel自身をソースからビルドします。手順は短いので、何が作られるかも合わせて見ておきます。</p></header>
+<nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">版を合わせる</a></li><li><a href="#s2">手順</a></li><li><a href="#s3">何が作られるか</a></li><li><a href="#s4">ソースを更新したら</a></li><li><a href="#s5">開発用の設定</a></li><li><a href="#s6">make の主な目標</a></li><li><a href="#s7">手を動かす</a></li></ul></nav>
+<h2 id="s1">版を合わせる</h2>
+<p>この本は、リリース<strong>2026.12.22</strong>を対象にしています。本文と同じ結果や行番号を見たいときは、ビルドの前にタグを取り出します。</p>
+<figure class="code sh"><pre tabindex="0"><code>git switch --detach 2026.12.22</code></pre></figure>
+<p>リリースの名前は日付です。元のブランチには<code>git switch -</code>で戻れます。</p>
+<h2 id="s2">手順</h2>
+<figure class="code sh"><pre tabindex="0"><code>make deps            <span class="com"># 依存ソースを vendor/ に取得（最初の1回）</span>
+make                 <span class="com"># コンパイラ、ランタイム、道具</span>
+sudo make install    <span class="com"># 任意。/usr/local に入れる</span></code></pre></figure>
+<p>インストール先は<code>make install PREFIX=$HOME/.local</code>のように変えられます。<code>gem install spinel</code>はありません。</p>
+<p><code>make deps</code>が取得するのは、Rubyのパーサ<code>prism</code>（1.9.0）と、型定義のパーサ<code>rbs</code>（4.0.1）のCのソースです。どちらもライブラリとしてコンパイラに組み込まれるので、Spinelのビルド自体は基本的にCコンパイラと<code>make</code>で進みます。</p>
+<aside class="meas"><strong>実測</strong><p>新しい作業コピーでの<code>make</code>は、12コアで3分10秒でした。CPU時間は約21分、最大メモリは約736MBです。</p></aside>
+<h2 id="s3">何が作られるか</h2>
+<div class="tbl"><table><thead><tr><th>生成物</th><th>役割</th></tr></thead><tbody><tr><td><code>bin/spinel</code></td><td>コンパイラ本体</td></tr><tr><td><code>bin/spin</code></td><td>プロジェクト管理ツール。Rubyで書かれ、Spinel自身でコンパイルされる</td></tr><tr><td><code>bin/spinel-doctor</code>など</td><td><a href="07-tools.html">第7章</a>の道具</td></tr><tr><td><code>lib/libspinel_rt.a</code></td><td>通常のランタイム</td></tr><tr><td><code>lib/libspinel_rt_mt.a</code></td><td>Threadを使うプログラム用のランタイム</td></tr><tr><td><code>lib/libspinel_rt_nogc.a</code></td><td><code>--gc=none</code>用のランタイム</td></tr><tr><td><code>packages/*/build/</code></td><td>同梱パッケージのうち、Cで書かれた部分</td></tr></tbody></table></div>
+<aside class="warn"><strong>注意</strong><p>READMEには<code>build/spinel</code>や<code>sp_runtime.h</code>という名前が残っていますが、現在の実物は<code>bin/spinel</code>と<code>lib/spinel_rt.h</code>です。</p></aside>
+<p>ランタイムが分かれているのは、使わない機能の費用を払わないためです。Threadを使わないプログラムには、スケジューラも、そのためのロックも入りません。</p>
+<h2 id="s4">ソースを更新したら</h2>
+<p><code>git pull</code>のあとは、もう一度<code>make</code>してください。コンパイラと<code>lib/</code>は対で動くので、<code>bin/spinel</code>だけ古いと、生成されたCとランタイムが食い違います。<code>spinel --version</code>が、どの版からビルドしたかを表示します。</p>
+<h2 id="s5">開発用の設定</h2>
+<ul><li><code>config.mk</code>に<code>COPT=-O0 -g0</code>と書くと、コンパイラ自身を最適化せずにビルドします。直しながら試すときに待ち時間が減ります。</li><li><code>local.mk</code>は個人用の設定で、gitの管理外です。</li><li><code>ccache</code>か<code>sccache</code>が入っていると、自動で使われます。</li><li><code>make pgo</code>は、プロファイルに基づいて最適化したコンパイラを作ります。</li></ul>
+<h2 id="s6">make の主な目標</h2>
+<div class="tbl"><table><thead><tr><th>目標</th><th>内容</th></tr></thead><tbody><tr><td><code>make test</code></td><td>テストの全件</td></tr><tr><td><code>make bench</code></td><td>ベンチマーク</td></tr><tr><td><code>make optcarrot</code></td><td>ファミコンエミュレータoptcarrotの動作確認。初回はgitで取得する</td></tr><tr><td><code>make gate</code></td><td>プルリクエスト前に通す検査一式</td></tr><tr><td><code>make fluxpinel</code></td><td><code>spinel run</code>と<code>spinel irb</code>のインタプリタ</td></tr><tr><td><code>make clean</code></td><td><code>build/</code>と<code>bin/</code>を削除する</td></tr></tbody></table></div>
+<aside class="warn"><strong>注意</strong><p><code>test/</code>には1万7千を超える<code>.rb</code>があります。<code>make test</code>や<code>make gate</code>は時間も負荷も大きいので、共有のマシンでは並列数を絞ります。<code>CONTRIBUTING.md</code>に<code>taskset</code>を使う例があります。</p></aside>
+<h2 id="s7">手を動かす</h2>
+<ol><li><code>make</code>し、<code>bin/spinel --version</code>を確かめる。</li><li><code>size bin/spinel lib/libspinel_rt.a</code>で、本体とランタイムの大きさを比べる。</li><li><code>config.mk</code>で<code>-O0</code>にして、<code>src/</code>のファイルを1つ触り、作り直しの時間を測る。</li></ol>
+<nav class="pn" aria-label="前後の章"><a rel="prev" href="07-tools.html"><small>前の章</small>調べる道具</a><a rel="next" href="09-driver.html"><small>次の章</small>Rubyがバイナリになるまで</a></nav>
+</main>
+</div>
+<script>if(matchMedia('(max-width:960px)').matches)document.querySelector('.side details').open=false</script>
+</body>
+</html>
