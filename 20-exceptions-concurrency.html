@@ -48,7 +48,7 @@ sp_exc_top++;
   <span class="kw">if</span> (sp_exc_cls_matches(_rcls_5, <span class="str">&quot;ArgumentError&quot;</span>)) { <span class="com">/* … */</span> }
 }</code></pre></figure>
 <p><code>sp_exc_rootmark</code>が大事です。<code>longjmp</code>は途中の関数の後片付けを飛ばすので、GCへの登録が残ってしまいます。<code>begin</code>の時点の登録数を覚えておき、飛んできたあとに戻します。</p>
-<p>コストは<code>begin</code>に入るたびにかかり、<code>raise</code>の側は関数を1段ずつ巻き戻しません。起きえない場合に<code>setjmp</code>を消す工夫は、<a href="17-optimization.html">第17章</a>で見ました。</p>
+<p>コストは<code>begin</code>に入るたびにかかります。一方、<code>raise</code>は呼び出し元を1段ずつたどらず、直接<code>begin</code>の位置へ戻ります。起きえない場合に<code>setjmp</code>を消す工夫は、<a href="17-optimization.html">第17章</a>で見ました。</p>
 <h2 id="s2">Fiber：スタックを持ち替える</h2>
 <figure class="code ruby"><pre tabindex="0"><code>f = Fiber.new <span class="kw">do</span>
   Fiber.<span class="kw">yield</span> <span class="num">1</span>
