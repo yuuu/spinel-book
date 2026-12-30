@@ -63,7 +63,7 @@ a.onchange=b.onchange=f;f()})();
 <h2 id="s4">箱：sp_RbVal</h2>
 <figure class="code c"><figcaption>lib/sp_gc.h:72</figcaption><pre tabindex="0"><code><span class="kw">typedef</span> <span class="kw">struct</span> { <span class="kw">int</span> tag; <span class="kw">int</span> cls_id;
   <span class="kw">union</span> { sp_int i; <span class="kw">const</span> <span class="kw">char</span> *s; sp_float f; sp_int b; <span class="kw">void</span> *p; } v; } sp_RbVal;</code></pre></figure>
-<p>16バイトの構造体で、<code>tag</code>が種類、<code>cls_id</code>がオブジェクトのクラス、<code>v</code>が中身です。CRubyの<code>VALUE</code>は1語に情報を詰め込みますが、Spinelの箱は2語を使い、素直に分けています。型が分かる場所では箱を使わない前提なので、小ささより単純さを選べます。</p>
+<p>16バイトの構造体で、<code>tag</code>が種類、<code>cls_id</code>がオブジェクトのクラス、<code>v</code>が中身です。CRubyの<code>VALUE</code>は1語に情報を詰め込みますが、Spinelの箱は2語を使い、種類と中身を別々に持ちます。型が分かる場所では箱を使わない前提なので、サイズが大きくなっても、単純な構造を優先できます。</p>
 <h2 id="s5">nilかもしれない整数</h2>
 <figure class="code c"><figcaption>lib/sp_types.h:148</figcaption><pre tabindex="0"><code><span class="kw">typedef</span> <span class="kw">struct</span> { sp_int v; sp_bool nil; } sp_oint;</code></pre></figure>
 <p>64ビットすべてを整数の値に使うため、<code>nil</code>を表せる値が残っていません。そこで、<code>nil</code>かどうかを示すフラグを別のメンバに持たせます。ハッシュの検索は、存在しないキーに<code>nil</code>を返すため、この型になります。</p>
