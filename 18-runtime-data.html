@@ -67,7 +67,7 @@ sp_SymPolyHash_set(_t1, ((sp_sym)<span class="num">1</span>), sp_box_int(<span c
   pat-&gt;no_trial = TRUE;
 }
 <span class="kw">return</span> pike_vm(...);</code></pre></figure>
-<p>まずバックトラックを<strong>予算つき</strong>で試し、使い切ったらPike VMに切り替えます。一度切り替わったパターンでは、次から試しません。速さと、ReDoSへの強さを両立させる工夫です。</p>
+<p>まずバックトラック方式で照合し、<strong>試行回数が上限に達したら</strong>Pike VM方式に切り替えます。一度切り替えたパターンでは、以後バックトラック方式を使いません。速さと、ReDoSへの耐性を両立させる工夫です。</p>
 <aside class="warn"><strong>注意</strong><p>後方参照など、Pike VMで扱えない機能を使ったパターンは、バックトラックだけで動きます。外部からの入力に使うときは気をつけてください。</p></aside>
 <p>検索の前には、必ず含まれる文字列を<code>memchr</code>で探して、見込みのない位置を飛ばす処理も入っています。</p>
 <h2 id="s6">手を動かす</h2>
