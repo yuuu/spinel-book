@@ -69,7 +69,7 @@ ret                    # 相手が止まった場所へ戻る</code></pre></figu
 <div class="tbl"><table><thead><tr><th>決まり</th><th>内容</th></tr></thead><tbody><tr><td>ワーカーの数</td><td>既定では、メインに加えてコアごとに1つ</td></tr><tr><td>置き場所</td><td>最初に動いたワーカーに居続ける</td></tr><tr><td>ワークスティーリング</td><td>暇なワーカーは、まだ動き始めていないThreadだけを取れる</td></tr><tr><td>プリエンプション（強制的な切り替え）</td><td>約10msごとに、別のThreadへ譲らせる</td></tr><tr><td>待ち</td><td>I/O、<code>sleep</code>、<code>Queue</code>、<code>Mutex</code>の待ちは、ワーカーを空ける</td></tr></tbody></table></div>
 <h2 id="s4">安全な場所で止まる</h2>
 <p>GCの間は、すべてのワーカーを止めます。ただし、どこでも止めてよいわけではありません。ポインタの登録が正しい場所、つまり<strong>セーフポイント</strong>で止まる必要があります。</p>
-<p>生成されたCは、ループの戻り目で確認します。</p>
+<p>生成されたCは、ループを1周するたびに、停止を求められていないか確認します。</p>
 <figure class="code c"><pre tabindex="0"><code><span class="kw">if</span> (SP_UNLIKELY(SP_SAFEPOINT_POLL())) sp_safepoint();</code></pre></figure>
 <p>プリエンプションも同じ場所で起きます。1回の長い組み込み処理の途中では譲れないので、その間は同じワーカーのほかのThreadが待ちます。</p>
 <h2 id="s5">GVLがないということ</h2>
