@@ -56,7 +56,7 @@ mylib = { path = <span class="str">&quot;../mylib&quot;</span> }</code></pre></f
 <p>解決した結果は<code>spin.lock</code>に記録されます。</p>
 <h2 id="s4">裏で何をしているか</h2>
 <p><code>spin flags</code>を使うと、<code>spinel</code>に渡すオプションが見えます。中身は<code>--strict-require -I … -I …</code>で、依存先を<code>require</code>の探索パスに加えているだけです。</p>
-<p><code>--strict-require</code>が付くのは重要です。素の<code>spinel</code>は、見つからない<code>require</code>を警告に留め、実行時に<code>LoadError</code>を起こします。</p>
+<p><code>--strict-require</code>が付く点が、<code>spinel</code>を直接使う場合との違いです。直接使うと、見つからない<code>require</code>を警告に留め、実行時に<code>LoadError</code>を起こします。</p>
 <figure class="code text"><figcaption>素のspinelの場合</figcaption><pre tabindex="0"><code>$ spinel miss.rb -o miss
 warning: miss.rb:1: cannot load such file -- missing_feature (the require raises LoadError when it runs)
 $ ./miss
