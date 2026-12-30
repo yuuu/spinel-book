@@ -48,7 +48,7 @@ if(x===y){r=T[x];w='同じ型なので、そのままです。'}
 else if(x===0){r=T[y];w='「まだ不明」は相手に合わせます。推論の出発点になる性質です。'}
 else if(x===1&&y===2){r='Bignum';w='整数は多倍長へ損失なく移せます。'}
 else if(x===9&&y===10){r='Animal';w='共通の親クラスになります。'}
-else if(y===7&&(x===1||x===3)){r=T[x]+'（nilを許す）';w='値の隣にnilの印を持ちます。'}
+else if(y===7&&(x===1||x===3)){r=T[x]+'（nilを許す）';w='値とは別に、nilかどうかのフラグを持ちます。'}
 else if(x===4&&y===7){r='String（nilを許す）';w='NULLポインタがnilを表します。'}
 else if(x===7&&y>=8){r=T[y]+'（nilを許す）';w='NULLポインタがnilを表します。'}
 else{r='poly（何でも入る箱）';w=(x===1&&y===3)?'整数と浮動小数点数でも箱になります。ここが見落としやすい点です。':(y===7?'この型には、nilを表す空きがありません。':'共通の型がないので、箱になります。')}
@@ -66,7 +66,7 @@ a.onchange=b.onchange=f;f()})();
 <p>16バイトの構造体で、<code>tag</code>が種類、<code>cls_id</code>がオブジェクトのクラス、<code>v</code>が中身です。CRubyの<code>VALUE</code>は1語に情報を詰め込みますが、Spinelの箱は2語を使い、素直に分けています。型が分かる場所では箱を使わない前提なので、小ささより単純さを選べます。</p>
 <h2 id="s5">nilかもしれない整数</h2>
 <figure class="code c"><figcaption>lib/sp_types.h:148</figcaption><pre tabindex="0"><code><span class="kw">typedef</span> <span class="kw">struct</span> { sp_int v; sp_bool nil; } sp_oint;</code></pre></figure>
-<p>整数の64ビットには「<code>nil</code>用の空き」がないので、隣に印を置きます。ハッシュの検索は、存在しないキーに<code>nil</code>を返すため、この型になります。</p>
+<p>64ビットすべてを整数の値に使うため、<code>nil</code>を表せる値が残っていません。そこで、<code>nil</code>かどうかを示すフラグを別のメンバに持たせます。ハッシュの検索は、存在しないキーに<code>nil</code>を返すため、この型になります。</p>
 <figure class="code c"><figcaption>h["zzz"].nil? の生成結果</figcaption><pre tabindex="0"><code>lv_v = sp_StrIntHash_oget(lv_h, ((<span class="kw">char</span> *)_fzl_a7b0389d.d));
 puts((((lv_v).nil)) ? <span class="str">&quot;true&quot;</span> : <span class="str">&quot;false&quot;</span>);</code></pre></figure>
 <h2 id="s6">値になるオブジェクト</h2>
