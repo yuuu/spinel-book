@@ -64,7 +64,7 @@ i = <span class="num">0</span>
 <span class="kw">end</span></code></pre></figure>
 <p>警告を出したうえで、実行時の例外にするものもあります。<code>local_variables</code>はコンパイルが通り、到達すると<code>NotImplementedError</code>になります。<strong>コンパイルの警告は必ず読んでください。</strong></p>
 <h2 id="s6">気をつけたい違い</h2>
-<ul><li>代入前のインスタンス変数を通した呼び出しは、CRubyなら<code>nil</code>への<code>NoMethodError</code>ですが、リリースビルドではクラッシュすることがあります。<code>--debug</code>で原因を探せます。</li><li>小さな不変オブジェクトは値として扱われ、同一性の意味が変わることがあります（<a href="12-types-and-repr.html">第12章</a>）。</li><li><code>WeakRef</code>は対象を生かし続けます。GCが弱参照を扱わないためです。</li></ul>
+<ul><li>代入前のインスタンス変数を通した呼び出しは、CRubyなら<code>nil</code>への<code>NoMethodError</code>ですが、リリースビルドではクラッシュすることがあります。<code>--debug</code>で原因を探せます。</li><li>小さな不変オブジェクトは値として扱われ、同一性の意味が変わることがあります（<a href="12-types-and-repr.html">第12章</a>）。</li><li><code>WeakRef</code>で参照しているだけでも、対象はGCで回収されません。GCが弱参照を扱わないためです。</li></ul>
 <h2 id="s7">手を動かす</h2>
 <ol><li>手元の短いRubyスクリプトを3本選び、そのままコンパイルする。</li><li>拒否されたものは、<code>docs/limitations.md</code>でどの種類の制限かを調べる。</li><li><code>overflow.rb</code>を作り、3つのモードで動かす。</li></ol>
 <p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>
