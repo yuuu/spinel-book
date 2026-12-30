@@ -76,8 +76,6 @@
   var bar = document.querySelector('.bar');
   var side = document.querySelector('.side');
   if (!bar || !side) return;
-  var details = side.querySelector('details');
-  if (details) details.open = true;
   side.id = 'chapter-nav';
 
   var OPEN = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';

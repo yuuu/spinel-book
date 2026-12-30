@@ -15,8 +15,8 @@ code,pre{font-family:"JetBrains Mono","SF Mono","Cascadia Code",Menlo,Consolas,"
 .bar span{color:#f7c9d5}
 .wrap{display:grid;grid-template-columns:260px minmax(0,780px);gap:clamp(24px,5vw,72px);max-width:1180px;margin:auto;padding:0 max(20px,3vw)}
 .side{font-size:14px;line-height:1.6;border-right:1px solid var(--line);padding:32px 16px 32px 0}
-.side details{position:sticky;top:72px;max-height:calc(100vh - 96px);overflow-y:auto}
-.side summary{cursor:pointer;font-weight:700}
+.side-inner{position:sticky;top:72px;max-height:calc(100vh - 96px);overflow-y:auto}
+.side .side-title{margin:0;color:var(--ink);font-size:14px;font-weight:700}
 .side p{margin:18px 0 4px;color:var(--mute);font-size:13px}
 .side ol{margin:0;padding-left:2em}
 .side li::marker{color:var(--mute)}
@@ -98,7 +98,7 @@ svg{display:block;max-width:100%;height:auto}
 @media(max-width:960px){
 .wrap{grid-template-columns:minmax(0,1fr);gap:0}
 .side{border:0;border-bottom:1px solid var(--line);padding:14px 0}
-.side details{position:static;max-height:none}
+.side-inner{position:static;max-height:none}
 .chap{padding-top:28px}
 .part{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
@@ -123,7 +123,7 @@ h2{font-size:22px}th,td{padding:8px}}
 .menu-btn{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:6px;background:none;color:#fff;cursor:pointer}
 .side{position:fixed;top:var(--bar-h,56px);right:0;bottom:0;z-index:4;width:min(320px,86vw);overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 32px;background:var(--bg);border:0;border-left:1px solid var(--line);box-shadow:-4px 0 20px rgb(0 0 0 / .18);transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility .25s}
 .nav-open .side{transform:none;visibility:visible}
-.side summary{display:none}
+.side .side-title{margin-top:8px}
 .side a{padding:8px 6px}
 .nav-backdrop{display:block;position:fixed;inset:var(--bar-h,56px) 0 0;z-index:3;background:rgb(0 0 0 / .4);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .nav-open .nav-backdrop{opacity:1;visibility:visible}
