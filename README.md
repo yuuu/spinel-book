@@ -28,6 +28,7 @@ RubyのAOTコンパイラ「Spinel」の使い方から内部実装までを、�
 - `01-*.html` 〜 `22-*.html` — 各章
 - `style.css` — 全ページ共通のスタイル
 - `favicon.svg` / `favicon.png` / `apple-touch-icon.png` — アイコン
+- `og-image.png` — SNSで共有したときに表示されるOGP画像
 
 手元で確認するときは、リポジトリのルートで任意の静的サーバーを起動します。
 
