@@ -73,7 +73,7 @@ ret                    # 相手が止まった場所へ戻る</code></pre></figu
 <figure class="code c"><pre tabindex="0"><code><span class="kw">if</span> (SP_UNLIKELY(SP_SAFEPOINT_POLL())) sp_safepoint();</code></pre></figure>
 <p>プリエンプションも同じ場所で起きます。1回の長い組み込み処理の途中では譲れないので、その間は同じワーカーのほかのThreadが待ちます。</p>
 <h2 id="s5">GVLがないということ</h2>
-<p>CRubyのGVLは、副作用として多くの競合を隠していました。Spinelでは、2つのThreadが同じ変数を本当に同時に書きます。</p>
+<p>CRubyでは、GVLのおかげで多くの競合が表面化しませんでした。Spinelでは、2つのThreadが同じ変数を本当に同時に書きます。</p>
 <ul><li>共有する値は<code>Mutex</code>で守るか、<code>Queue</code>で受け渡す。</li><li><code>x += 1</code>は、読み、足し、書きの3手順で、途中に割り込まれる。</li><li><code>SPINEL_WORKERS=1</code>にすると同時には走らない。問題が競合かどうかを切り分けられる。</li></ul>
 <p>Threadを使わないプログラムには、これらの仕組みが入りません。スケジューラを含む<code>libspinel_rt_mt.a</code>がリンクされるのは、使ったときだけです。</p>
 <h2 id="s6">手を動かす</h2>
