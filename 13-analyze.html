@@ -32,7 +32,7 @@
 <figure class="dia"><svg viewBox="0 0 760 130" role="img" aria-label="解析の4つのまとまり。準備、不動点、確定、記録の順に進む">
 <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="currentColor"/></marker></defs>
 <rect class="b" x="6" y="30" width="160" height="60" rx="6"/><text class="h" x="86" y="55" text-anchor="middle">準備</text><text class="m" x="86" y="76" text-anchor="middle">形を整え、表を作る</text>
-<rect class="t" x="204" y="30" width="160" height="60" rx="6"/><text class="h" x="284" y="55" text-anchor="middle">不動点</text><text class="m" x="284" y="76" text-anchor="middle">型が動かなくなるまで</text>
+<rect class="t" x="204" y="30" width="160" height="60" rx="6"/><text class="h" x="284" y="55" text-anchor="middle">不動点</text><text class="m" x="284" y="76" text-anchor="middle">型が変わらなくなるまで</text>
 <rect class="b" x="402" y="30" width="160" height="60" rx="6"/><text class="h" x="482" y="55" text-anchor="middle">確定</text><text class="m" x="482" y="76" text-anchor="middle">保存場所と表現を決める</text>
 <rect class="b" x="600" y="30" width="154" height="60" rx="6"/><text class="h" x="677" y="55" text-anchor="middle">記録</text><text class="m" x="677" y="76" text-anchor="middle">生成用の事実を残す</text>
 <g class="a" marker-end="url(#ar)"><path d="M166 60h36"/><path d="M364 60h36"/><path d="M562 60h36"/><path d="M314 30c0-26-60-26-60-2"/></g>
@@ -44,7 +44,7 @@
 <p>引数、戻り値、変数の型を、変わらなくなるまで繰り返し求めます。中心となるフェーズなので、<a href="14-fixpoint.html">第14章</a>で詳しく見ます。</p>
 <h2 id="s4">確定のフェーズ</h2>
 <div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>procs</code></td><td>Procやラムダの扱いを決める</td></tr><tr><td><code>late_widen</code></td><td>混在や成長が見込まれる値を広い型に移す</td></tr><tr><td><code>nullable_returns</code></td><td><code>nil</code>を返しうる戻り値に印を付ける</td></tr><tr><td><code>storage</code></td><td>変数をスタックに置くか、ヒープに置くか決める</td></tr><tr><td><code>value_types</code></td><td>値として扱えるクラスを選ぶ（<a href="12-types-and-repr.html">第12章</a>）</td></tr></tbody></table></div>
-<p>ここまで来ると型は動きません。だから「インスタンス変数がすべて整数か」のような、最終的な型が必要な判断ができます。</p>
+<p>ここまで来ると型はもう変わりません。だから「インスタンス変数がすべて整数か」のような、最終的な型が必要な判断ができます。</p>
 <h2 id="s5">記録のフェーズ</h2>
 <div class="tbl"><table><thead><tr><th>フェーズ</th><th>すること</th></tr></thead><tbody><tr><td><code>builtin_entries</code></td><td>組み込みメソッドの呼び出しに必要な情報を用意する</td></tr><tr><td><code>operand_order</code></td><td>引数を評価する順序を守るべき箇所を記録する</td></tr><tr><td><code>arm_facts</code></td><td>分岐して呼ぶときの、分岐先ごとの情報を残す</td></tr><tr><td><code>raise_facts</code></td><td>例外が起きえない範囲を求める</td></tr></tbody></table></div>
 <p><code>operand_order</code>が要るのは、Cでは関数の引数を評価する順序が決まっていないからです。Rubyは左から右と決まっているので、副作用がある引数は一時変数に出しておきます。</p>
