@@ -28,8 +28,8 @@
 <header class="chap"><p>第11章</p><h1>フロントエンド</h1><p class="lead">Rubyのソースコードを読み込み、コンパイラが扱うノードの表（NodeTable）に変えるまでを見ます。</p></header>
 <nav class="toc" aria-label="この章の内容"><ul><li><a href="#s1">パースはprismに任せる</a></li><li><a href="#s2">NodeTableを見る</a></li><li><a href="#s3">requireの解決</a></li><li><a href="#s4">ロードの記録</a></li><li><a href="#s5">構文の書き換え（脱糖）</a></li><li><a href="#s6">手を動かす</a></li></ul></nav>
 <h2 id="s1">パースはprismに任せる</h2>
-<p>構文解析は、CRubyと同じパーサ<code>prism</code>が行います。Spinelの中でprismに触るのは<code>src/spinel_parse.c</code>だけです。prismの木をたどり、Spinel独自の<code>NodeTable</code>に写します。</p>
-<p>写す理由は2つあります。prismは更新され続けるので、境界を1か所に絞りたいこと。もう1つは、解析の途中で木を書き換え、ノードを足していくため、自分で管理できる形が要ることです。</p>
+<p>構文解析は、CRubyと同じパーサ<code>prism</code>が行います。Spinelの中でprismに触るのは<code>src/spinel_parse.c</code>だけです。prismの木をたどり、Spinel独自の<code>NodeTable</code>に変換します。</p>
+<p>変換する理由は2つあります。prismは更新され続けるので、境界を1か所に絞りたいこと。もう1つは、解析の途中で木を書き換え、ノードを足していくため、自分で管理できる形が要ることです。</p>
 <h2 id="s2">NodeTableを見る</h2>
 <p><code>--dump-ast</code>で表をテキストにできます。<code>puts &quot;hi&quot;</code>の結果から、位置情報の行を省いたものです。</p>
 <figure class="code text"><pre tabindex="0"><code>ROOT 0
@@ -68,7 +68,7 @@ order 1: 0:0</code></pre></figure>
 <p>各文には「どの領域の何番目か」という点が付き、条件つきでしか動かない文には<code>may</code>、繰り返されうる文には<code>rep</code>の印が付きます。解析はこの記録に「この点で、このクラスのこのメソッドはどの版か」と尋ねます。</p>
 <h2 id="s5">構文の書き換え（脱糖）</h2>
 <p>解析の前半では、扱う形を減らすために構文を書き換えます。後置の<code>if</code>のように、書きやすさのために用意された構文を糖衣構文（syntactic sugar）と呼び、それを基本的な形に戻すことから、この処理を脱糖（desugar）といいます。複雑な構文を、すでに扱える単純なノードの組に直しておけば、型推論とコード生成は少ない種類に対応するだけで済みます。</p>
-<p>ノードを後から足すため、「番号が大きいほどソースの後ろ」とは限りません。順序を知りたいときは、番号ではなくロードの記録に聞く。これは内部を触るときの重要な約束です。</p>
+<p>ノードを後から足すため、「番号が大きいほどソースの後ろ」とは限りません。順序を知りたいときは、番号ではなくロードの記録を参照する。これは内部を触るときの重要な約束です。</p>
 <h2 id="s6">手を動かす</h2>
 <ol><li><code>x = 1 if y</code>を<code>--dump-ast</code>で見る。<code>if</code>の後置はどんなノードになるか。</li><li><code>--dump-load-graph</code>を、<code>json</code>を使うプログラムにかける。</li></ol>
 <p class="report">この章に誤りを見つけたら、<a href="https://github.com/yuuu/spinel-book/issues">Issues</a>または<a href="https://github.com/yuuu/spinel-book/pulls">Pull Requests</a>でお知らせください。</p>

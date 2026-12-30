@@ -57,7 +57,7 @@ sp_SymPolyHash_set(_t1, ((sp_sym)<span class="num">1</span>), sp_box_int(<span c
 <p><a href="04-subset.html">第4章</a>の<code>q = q * 3</code>は、最初から<code>sp_Bigint *</code>でした。ループの中で掛け算を重ねる変数を、解析の段階で多倍長にしているためです。</p>
 <h2 id="s5">正規表現</h2>
 <p>エンジンは<code>lib/regexp/</code>にあります。パターンはバイトコードに変換され、2つの実行方式を使い分けます。</p>
-<ul><li><strong>バックトラック</strong>: 普通の入力では速いが、悪い組み合わせで爆発しうる。</li><li><strong>Pike VM</strong>: 複数の可能性を同時に進める。遅めだが、時間がパターンと文字列の長さの積に収まる。</li></ul>
+<ul><li><strong>バックトラック</strong>: 普通の入力では速いが、パターンと入力の組み合わせによっては、実行時間が急激に増える。</li><li><strong>Pike VM</strong>: 複数の可能性を同時に進める。遅めだが、時間がパターンと文字列の長さの積に収まる。</li></ul>
 <figure class="code c"><figcaption>lib/regexp/re_exec.c の exec_range より（引数は省略）</figcaption><pre tabindex="0"><code><span class="kw">if</span> (pat-&gt;has_backref || pat-&gt;needs_backtrack)
   <span class="kw">return</span> backtrack_exec(...);
 <span class="kw">if</span> (!pat-&gt;no_trial) {

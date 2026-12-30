@@ -42,10 +42,10 @@ source /tmp/spinel_out_….c
 runtime …/lib/libspinel_rt.a
 lib -lm
 define -DSP_INT_OVERFLOW_MODE_RAISE</code></pre></figure>
-<ul><li><code>-ffp-contract=off</code>は、積和演算への融合を禁じます。浮動小数の結果をCRubyと揃えるためです。</li><li>整数あふれのモードは、Cのマクロで切り替わります。<code>sp_int_add</code>の中身がこれで変わります（<a href="16-codegen.html">第16章</a>）。</li><li>実際のリンクには<code>-Wl,--gc-sections</code>も付き、使わない関数がバイナリから落ちます。</li></ul>
+<ul><li><code>-ffp-contract=off</code>は、積和演算への融合を禁じます。浮動小数の結果をCRubyと揃えるためです。</li><li>整数あふれのモードは、Cのマクロで切り替わります。<code>sp_int_add</code>の中身がこれで変わります（<a href="16-codegen.html">第16章</a>）。</li><li>実際のリンクには<code>-Wl,--gc-sections</code>も付き、使わない関数がバイナリから取り除かれます。</li></ul>
 <p>自分のビルドシステムに組み込む場合は、<code>-c</code>でCのソースだけを生成し、ここに表示されたフラグやライブラリを<code>cc</code>に渡します。</p>
 <h2 id="s3">大きなプログラムを速くビルドする</h2>
-<p>生成されるCは1つの大きなファイルです。これは最適化には有利ですが、<code>cc</code>には重くなります。そこで2つの逃げ道があります。</p>
+<p>生成されるCは1つの大きなファイルです。これは最適化には有利ですが、<code>cc</code>には重くなります。そこで、2つの対策が用意されています。</p>
 <p><strong>分割</strong>: 4MB以上のCは自動で分割され、並列にコンパイルされます。<code>--jobs=N</code>で数を指定できます。実装は<code>src/csplit.c</code>です。</p>
 <p><strong>差分ビルド</strong>: <code>--incremental</code>は、Cを小さな単位に分け、中身が変わらなかった単位のオブジェクトを再利用します。</p>
 <figure class="code text"><figcaption>--incremental --cache-stats（1回目と、1行直した2回目。dir=は省略）</figcaption><pre tabindex="0"><code>spinel: cache: units=4 hit=0 miss=4 rt=0/2 program=0/1 tagged=0/1

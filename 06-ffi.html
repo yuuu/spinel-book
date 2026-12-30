@@ -59,8 +59,8 @@
 <span class="kw">puts</span> ths.map(&amp;:value).inspect</code></pre></figure>
 <div class="tbl"><table><thead><tr><th><code>SPINEL_WORKERS</code></th><th>経過時間</th></tr></thead><tbody><tr><td>1</td><td>1.466秒</td></tr><tr><td>2</td><td>1.466秒</td></tr><tr><td>3</td><td>0.738秒</td></tr><tr><td>5</td><td>0.374秒</td></tr><tr><td>指定なし（12コア）</td><td>0.376秒</td></tr></tbody></table></div>
 <aside class="meas"><strong>実測</strong><p>CPU時間の合計はいつも約1.46秒でした。</p></aside>
-<p>1と2が同じなのは、メインスレッドも1つと数えるからです。この例のメインは待つだけなので、<code>N</code>を指定すると働き手は<code>N-1</code>になります。</p>
-<p>並列に走るぶん、共有データの保護は自分の仕事です。</p>
+<p>1と2が同じなのは、メインスレッドも1つと数えるからです。この例のメインは待つだけなので、<code>N</code>を指定するとワーカーは<code>N-1</code>になります。</p>
+<p>並列に動く以上、共有データの保護はプログラマの責任です。</p>
 <figure class="code ruby"><pre tabindex="0"><code>m = Mutex.new
 total = <span class="num">0</span>
 ths = <span class="num">4</span>.times.map <span class="kw">do</span>

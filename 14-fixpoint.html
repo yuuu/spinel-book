@@ -31,7 +31,7 @@
 <figure class="code ruby"><pre tabindex="0"><code><span class="kw">def</span> twice(x) = add(x, x)
 <span class="kw">def</span> add(a, b) = a + b
 <span class="kw">puts</span> twice(<span class="num">3</span>)</code></pre></figure>
-<p><code>twice</code>の戻り値は<code>add</code>の戻り値で決まり、<code>add</code>の引数は<code>twice</code>の引数で決まり、それは最後の行で決まります。1回なめただけでは決まりません。再帰があると、依存は輪になります。</p>
+<p><code>twice</code>の戻り値は<code>add</code>の戻り値で決まり、<code>add</code>の引数は<code>twice</code>の引数で決まり、それは最後の行で決まります。1回たどっただけでは決まりません。再帰があると、依存は輪になります。</p>
 <p>そこで、全部を「まだ不明」から始め、分かったことを広げる処理を、<strong>何も変わらなくなるまで</strong>繰り返します。この止まった状態を不動点（fixed point）と呼びます。数学で、関数を当てはめても値が変わらない点を指す言葉です。ここでは「もう一周推論しても型が変わらない状態」のことです。</p>
 <div class="tbl"><table><thead><tr><th>周</th><th><code>twice</code>の<code>x</code></th><th><code>add</code>の<code>a</code>、<code>b</code></th><th><code>add</code>の戻り値</th><th><code>twice</code>の戻り値</th></tr></thead><tbody><tr><td>開始</td><td>不明</td><td>不明</td><td>不明</td><td>不明</td></tr><tr><td>1</td><td>Integer</td><td>不明</td><td>不明</td><td>不明</td></tr><tr><td>2</td><td>Integer</td><td>Integer</td><td>Integer</td><td>不明</td></tr><tr><td>3</td><td>Integer</td><td>Integer</td><td>Integer</td><td>Integer</td></tr><tr><td>4</td><td>変化なし</td><td>変化なし</td><td>変化なし</td><td>変化なし</td></tr></tbody></table></div>
 <p>この表は考え方を示すための模式図です。実際には1周の中で多くのパスが続けて走るので、周回数はこのとおりにはなりません。手元でこのプログラムをコンパイルすると、3周で終わりました。</p>

@@ -37,7 +37,7 @@
 <h2 id="s3">足し算</h2>
 <p><code>a + b</code>は、整数同士なら<code>sp_int_add(lv_a, lv_b)</code>です。これは関数ではなく、<code>--int-overflow</code>で中身が変わるマクロです。</p>
 <ul><li><code>raise</code>: あふれを検査し、起きたら<code>RangeError</code>。</li><li><code>wrap</code>: 検査せず、折り返す。</li></ul>
-<p>生成側は同じ文字列を書くだけで、モードの違いはランタイムのヘッダに閉じています。</p>
+<p>生成側は同じ文字列を書くだけで、モードの違いはランタイムのヘッダの中で完結しています。</p>
 <h2 id="s4">クラス</h2>
 <figure class="code c"><figcaption>Counterクラスの構造体</figcaption><pre tabindex="0"><code><span class="kw">struct</span> sp_Counter_s {
   sp_int cls_id;
